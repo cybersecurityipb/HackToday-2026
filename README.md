@@ -4,4 +4,4 @@ repositori soal HackToday 2026
 
 ## Flag Format 
 
-`^HACKTODAY2026{[ -~]+}$`
+`^HackToday26{[ -~]+}$`
