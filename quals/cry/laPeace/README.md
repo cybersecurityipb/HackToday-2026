@@ -7,7 +7,7 @@
 ---
 
 ## Description
-> Ga ngerti crypto, tapi bikin soal crypto
+> La peace what is la peace
 
 ---
 
