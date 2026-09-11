@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Reviewer Panel - TugasKita Internal</title>
+  <link rel="stylesheet" href="/static/css/reviewer.css" />
+</head>
+<body>
+  <div class="access-banner">Akses internal - reviewer akademik saja</div>
+  <div class="topbar">
+    <div class="brand">
+      <div class="mark">TK</div>
+      <span>tugaskita // internal-review</span>
+    </div>
+    <div class="mono" style="color:var(--text-soft);font-size:12px;"><%= session.name %></div>
+  </div>
+
+  <div class="wrap">
+    <h1 class="page-title">review_queue</h1>
+    <p class="page-sub">Antrean pengumpulan tugas yang menunggu peninjauan akademik.</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Mahasiswa</th>
+          <th>Tugas</th>
+          <th>Dikumpulkan</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% items.forEach(it => { %>
+        <tr>
+          <td><span class="id-chip">#<%= it.id %></span></td>
+          <td><%= it.student_username %></td>
+          <td><%= it.assignment_title %></td>
+          <td><%= it.submitted_at %></td>
+          <td><a href="/reviewer/submission/<%= it.id %>"><button class="pill-btn" type="button">buka</button></a></td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+
+    <div class="footnote">tugaskita-backend/1.0 :: authenticated via internal session cookie</div>
+  </div>
+</body>
+</html>

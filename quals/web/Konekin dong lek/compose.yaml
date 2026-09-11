@@ -1,0 +1,30 @@
+services:
+  tugaskita:
+    build:
+      context: .
+    environment:
+      GZCTF_FLAG: "${GZCTF_FLAG:-HackToday26{local_dynamic_flag}}"
+    ports:
+      - "18443:8443"
+    init: true
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:size=48m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    pids_limit: 96
+    mem_limit: 512m
+    cpus: 1.0
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "require('https').request({hostname:'127.0.0.1',port:8443,path:'/healthz',rejectUnauthorized:false},r=>{process.exit(r.statusCode===200?0:1)}).on('error',()=>process.exit(1)).end()"
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

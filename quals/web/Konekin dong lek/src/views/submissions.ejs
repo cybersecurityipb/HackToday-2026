@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pengumpulan - TugasKita</title>
+  <link rel="stylesheet" href="/static/css/student.css" />
+</head>
+<body>
+  <%- include('_studentnav', { session, active: 'submissions' }) %>
+
+  <div class="wrap">
+    <span class="eyebrow">Riwayat Pengumpulan</span>
+    <h1 class="page-title">Pengumpulan Tugas</h1>
+    <p class="page-sub">Draf yang sudah kamu kirim akan tampil di bawah dan menunggu peninjauan.</p>
+
+    <div class="card" style="margin-top:24px;">
+      <label for="content">Tulis draf tugas</label>
+      <textarea id="content" rows="5" placeholder="Tempel atau tulis isi tugasmu di sini..."></textarea>
+      <div id="submit-status" class="page-sub" style="min-height:18px;margin-top:8px;"></div>
+      <button class="pill-btn primary" type="button" id="submit-btn" style="margin-top:6px;">Kirim Tugas</button>
+    </div>
+
+    <div class="card" style="margin-top:20px;">
+      <h3 style="font-size:15px;margin-bottom:4px;">Riwayat kamu</h3>
+      <% if (submissions.length === 0) { %>
+        <p class="page-sub">Belum ada tugas yang dikumpulkan.</p>
+      <% } else { %>
+        <% submissions.forEach(s => { %>
+          <div class="submission-item">
+            <div>
+              <div style="font-weight:600;font-size:14px;"><%= s.assignment_title %></div>
+              <div class="assignment-desc"><%= s.content %></div>
+            </div>
+            <span class="badge green">Terkirim</span>
+          </div>
+        <% }) %>
+      <% } %>
+    </div>
+
+    <div class="footnote">TUGASKITA/1.0 - pengumpulan diproses melalui jalur yang sama dengan seluruh permintaan lain</div>
+  </div>
+
+  <script>
+    document.getElementById('submit-btn').addEventListener('click', async () => {
+      const content = document.getElementById('content').value;
+      const status = document.getElementById('submit-status');
+      status.textContent = 'Mengirim...';
+      try {
+        const res = await fetch('/api/submissions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain' },
+          body: content,
+        });
+        const data = await res.json();
+        status.textContent = res.ok ? 'Tersimpan. Memuat ulang...' : (data.error || 'Gagal mengirim.');
+        if (res.ok) setTimeout(() => location.reload(), 500);
+      } catch (e) {
+        status.textContent = 'Terjadi kesalahan jaringan.';
+      }
+    });
+  </script>
+</body>
+</html>

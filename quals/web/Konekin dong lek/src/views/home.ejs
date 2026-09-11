@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TugasKita - Portal Pengumpulan Tugas</title>
+  <link rel="stylesheet" href="/static/css/student.css" />
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <div class="mark">TK</div>
+      <span>TugasKita</span>
+    </div>
+    <nav class="nav"></nav>
+    <div class="nav-user">
+      <% if (session) { %>
+        <a href="/assignments"><button class="pill-btn primary" type="button">Buka Portal</button></a>
+      <% } else { %>
+        <a href="/login"><button class="pill-btn primary" type="button">Masuk</button></a>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="hero">
+      <span class="eyebrow">Portal Akademik Mahasiswa</span>
+      <h1 class="display">Kumpulkan tugas, pantau tenggat, tanpa drama.</h1>
+      <p>
+        TugasKita menghubungkan mahasiswa, dosen, dan tim reviewer akademik dalam satu alur kerja
+        yang sederhana. Semua pengumpulan tugas melewati jalur pemrosesan yang sama, dan sudah
+        diverifikasi aman oleh tim developer.
+      </p>
+      <div class="hint-row">
+        <span class="hint-chip">Mahasiswa</span>
+        <span class="hint-chip">Reviewer Akademik</span>
+        <span class="hint-chip">Satu Jalur Pemrosesan</span>
+      </div>
+    </div>
+
+    <div class="grid" style="grid-template-columns: repeat(3, 1fr); margin-top: 36px;">
+      <div class="card">
+        <h3 style="font-size:16px;margin-bottom:8px;">Beranda</h3>
+        <p class="assignment-desc">Ringkasan tugas dan tenggat yang perlu diperhatikan minggu ini.</p>
+      </div>
+      <div class="card">
+        <h3 style="font-size:16px;margin-bottom:8px;">Mata Kuliah</h3>
+        <p class="assignment-desc">Daftar mata kuliah aktif beserta dosen pengampu semester ini.</p>
+      </div>
+      <div class="card">
+        <h3 style="font-size:16px;margin-bottom:8px;">Nilai</h3>
+        <p class="assignment-desc">Status pengumpulan dan progres peninjauan oleh tim akademik.</p>
+      </div>
+    </div>
+
+    <div class="footnote">TUGASKITA/1.0 - Empire State University</div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,17 @@
+<div class="topbar">
+  <div class="brand">
+    <div class="mark">TK</div>
+    <span>TugasKita</span>
+  </div>
+  <nav class="nav">
+    <a href="/assignments" class="<%= active === 'assignments' ? 'active' : '' %>">Tugas</a>
+    <a href="/submissions" class="<%= active === 'submissions' ? 'active' : '' %>">Pengumpulan</a>
+    <a href="/profile" class="<%= active === 'profile' ? 'active' : '' %>">Profil</a>
+  </nav>
+  <div class="nav-user">
+    <span class="mono"><%= session.name %></span>
+    <form method="POST" action="/logout" style="margin:0">
+      <button class="pill-btn ghost" type="submit">Keluar</button>
+    </form>
+  </div>
+</div>

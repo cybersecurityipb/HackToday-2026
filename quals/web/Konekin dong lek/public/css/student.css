@@ -1,0 +1,276 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap');
+
+:root {
+  --paper: #f6f4ec;
+  --card: #ffffff;
+  --ink: #1c2333;
+  --ink-soft: #5b6272;
+  --line: #e6e2d3;
+  --blue: #2952e3;
+  --blue-dark: #1e3fbe;
+  --mustard: #f2b705;
+  --green: #1f9d6b;
+  --brick: #d64545;
+  --radius: 14px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  background-image: radial-gradient(circle at 1px 1px, rgba(28,35,51,0.06) 1px, transparent 0);
+  background-size: 22px 22px;
+  color: var(--ink);
+  font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  min-height: 100vh;
+}
+
+h1, h2, h3, .display {
+  font-family: 'Space Grotesk', 'Segoe UI', system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+a { color: inherit; }
+
+.mono { font-family: 'IBM Plex Mono', 'Consolas', monospace; }
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 32px;
+  background: var(--card);
+  border-bottom: 3px solid var(--ink);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px;
+}
+
+.brand .mark {
+  width: 30px; height: 30px;
+  background: var(--blue);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  color: white; font-weight: 700; font-family: 'Space Grotesk', sans-serif;
+  transform: rotate(-6deg);
+}
+
+.nav {
+  display: flex;
+  gap: 4px;
+}
+
+.nav a {
+  text-decoration: none;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.nav a.active, .nav a:hover {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.nav-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.pill-btn {
+  border: none;
+  background: var(--ink);
+  color: white;
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.pill-btn.ghost {
+  background: transparent;
+  border: 1.5px solid var(--line);
+  color: var(--ink-soft);
+}
+
+.pill-btn.primary { background: var(--blue); }
+.pill-btn:hover { opacity: 0.88; }
+
+.wrap {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 40px 24px 80px;
+}
+
+.eyebrow {
+  display: inline-block;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--blue);
+  background: rgba(41,82,227,0.08);
+  padding: 4px 10px;
+  border-radius: 6px;
+  margin-bottom: 14px;
+}
+
+.page-title {
+  font-size: 34px;
+  margin-bottom: 6px;
+}
+
+.page-sub {
+  color: var(--ink-soft);
+  margin-top: 8px;
+  font-size: 15px;
+}
+
+.card {
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  padding: 22px 24px;
+}
+
+.grid { display: grid; gap: 16px; }
+
+.assignment-card {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 20px;
+  align-items: center;
+}
+
+.deadline-ring {
+  width: 58px; height: 58px;
+  flex-shrink: 0;
+}
+
+.course-tag {
+  display: inline-block;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 3px 8px;
+  border-radius: 5px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
+  margin-bottom: 6px;
+}
+
+.assignment-title { font-size: 17px; margin-bottom: 4px; }
+.assignment-desc { color: var(--ink-soft); font-size: 14px; line-height: 1.5; margin-top: 6px; }
+.assignment-meta { color: var(--ink-soft); font-size: 13px; }
+
+textarea, input[type=text], input[type=password] {
+  width: 100%;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-family: inherit;
+  font-size: 14px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+textarea:focus, input:focus {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+  background: white;
+}
+
+label { font-size: 13px; font-weight: 600; color: var(--ink-soft); display: block; margin-bottom: 6px; }
+
+.submission-item {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  padding: 14px 0; border-bottom: 1px solid var(--line);
+}
+.submission-item:last-child { border-bottom: none; }
+
+.badge {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-weight: 500;
+}
+.badge.green { background: rgba(31,157,107,0.12); color: var(--green); }
+
+.login-shell {
+  min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px;
+}
+
+.login-card {
+  width: 100%; max-width: 380px;
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: 18px;
+  padding: 36px 32px;
+  box-shadow: 0 20px 60px -30px rgba(28,35,51,0.35);
+}
+
+.login-mark {
+  width: 46px; height: 46px;
+  background: var(--mustard);
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px;
+  margin-bottom: 18px;
+  transform: rotate(-4deg);
+  color: var(--ink);
+}
+
+.field { margin-bottom: 16px; }
+
+.error-box {
+  background: rgba(214,69,69,0.08);
+  border: 1px solid rgba(214,69,69,0.3);
+  color: var(--brick);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+
+.hero {
+  padding: 60px 0 30px;
+}
+
+.hero .display { font-size: 42px; line-height: 1.1; max-width: 620px; }
+.hero p { color: var(--ink-soft); font-size: 16px; margin-top: 16px; max-width: 520px; line-height: 1.6; }
+
+.footnote {
+  margin-top: 60px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-family: 'IBM Plex Mono', monospace;
+}
+
+.hint-row { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+.hint-chip {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--paper);
+  border: 1px dashed var(--line);
+  color: var(--ink-soft);
+}

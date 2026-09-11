@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Profil - TugasKita</title>
+  <link rel="stylesheet" href="/static/css/student.css" />
+</head>
+<body>
+  <%- include('_studentnav', { session, active: 'profile' }) %>
+
+  <div class="wrap">
+    <span class="eyebrow">Akun Saya</span>
+    <h1 class="page-title">Profil</h1>
+
+    <div class="card" style="margin-top:24px; max-width:420px;">
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div>
+          <label>Nama</label>
+          <div class="mono" style="font-size:15px;"><%= user.display_name %></div>
+        </div>
+        <div>
+          <label>NIM</label>
+          <div class="mono" style="font-size:15px;"><%= user.nim %></div>
+        </div>
+        <div>
+          <label>Username</label>
+          <div class="mono" style="font-size:15px;"><%= user.username %></div>
+        </div>
+        <div>
+          <label>Peran</label>
+          <span class="badge green"><%= user.role %></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="footnote">TUGASKITA/1.0</div>
+  </div>
+</body>
+</html>

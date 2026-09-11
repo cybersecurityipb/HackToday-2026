@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tugas - TugasKita</title>
+  <link rel="stylesheet" href="/static/css/student.css" />
+</head>
+<body>
+  <%- include('_studentnav', { session, active: 'assignments' }) %>
+
+  <div class="wrap">
+    <span class="eyebrow">Mata Kuliah Aktif</span>
+    <h1 class="page-title">Daftar Tugas</h1>
+    <p class="page-sub">Tugas dari seluruh mata kuliah yang kamu ambil semester ini.</p>
+
+    <div class="grid" style="margin-top:28px;">
+      <% assignments.forEach(a => {
+        const deadline = new Date(a.deadline);
+        const now = new Date('2026-08-30');
+        const daysLeft = Math.ceil((deadline - now) / 86400000);
+        const pct = Math.max(0, Math.min(100, Math.round((daysLeft / 30) * 100)));
+        const circumference = 2 * Math.PI * 24;
+        const offset = circumference * (1 - pct / 100);
+        const ringColor = daysLeft <= 5 ? '#d64545' : (daysLeft <= 14 ? '#f2b705' : '#1f9d6b');
+      %>
+      <div class="card assignment-card">
+        <svg class="deadline-ring" viewBox="0 0 58 58">
+          <circle cx="29" cy="29" r="24" fill="none" stroke="#e6e2d3" stroke-width="5"/>
+          <circle cx="29" cy="29" r="24" fill="none" stroke="<%= ringColor %>" stroke-width="5"
+                  stroke-dasharray="<%= circumference %>" stroke-dashoffset="<%= offset %>"
+                  stroke-linecap="round" transform="rotate(-90 29 29)"/>
+          <text x="29" y="33" text-anchor="middle" font-size="13" font-family="IBM Plex Mono, monospace" fill="#1c2333"><%= daysLeft %>h</text>
+        </svg>
+        <div>
+          <span class="course-tag"><%= a.course_code %> · <%= a.course_name %></span>
+          <div class="assignment-title"><%= a.title %></div>
+          <div class="assignment-desc"><%= a.description %></div>
+          <div class="assignment-meta" style="margin-top:8px;">Tenggat: <%= a.deadline %></div>
+        </div>
+        <a href="/submissions"><button class="pill-btn primary" type="button">Kumpulkan</button></a>
+      </div>
+      <% }) %>
+    </div>
+
+    <div class="footnote">TUGASKITA/1.0 - data tugas diperbarui otomatis oleh sistem akademik</div>
+  </div>
+</body>
+</html>
