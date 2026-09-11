@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Masuk — PressKit</title>
+  <link rel="stylesheet" href="/static/css/presskit.css">
+</head>
+<body>
+  <div class="login-shell">
+    <div class="login-card">
+      <div class="login-mark">Press<span class="dot">Kit</span></div>
+      <p style="color:var(--ink-soft);font-size:13px;margin:0 0 22px;">Internal editorial platform</p>
+
+      <% if (error) { %><div class="error-box"><%= error %></div><% } %>
+
+      <form method="POST" action="/login">
+        <div class="field">
+          <label for="username">Username</label>
+          <input type="text" id="username" name="username" autocomplete="username" required>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" autocomplete="current-password" required>
+        </div>
+        <button class="btn red" type="submit" style="width:100%;padding:12px;">Masuk</button>
+      </form>
+      <div class="footnote" style="margin-top:20px;border-top:none;padding-top:0;">Akses internal - editor redaksi saja.</div>
+    </div>
+  </div>
+</body>
+</html>

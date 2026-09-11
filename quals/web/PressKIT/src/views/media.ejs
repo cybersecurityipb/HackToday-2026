@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Media — PressKit</title>
+  <link rel="stylesheet" href="/static/css/presskit.css">
+</head>
+<body>
+<div class="shell">
+  <%- include('_sidebar', { active }) %>
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title" style="font-size:18px;">Media</div>
+      <div class="who"><span class="mono"><%= session.name %></span></div>
+    </div>
+    <div class="content">
+      <span class="eyebrow">Aset Gambar</span>
+      <h1 class="page-title">Cover Image Terhubung</h1>
+      <p class="page-sub">Gambar sampul yang telah ditautkan ke masing-masing artikel.</p>
+
+      <div class="card" style="margin-top:24px;">
+        <% if (articles.length === 0) { %>
+          <p class="page-sub">Belum ada gambar sampul yang ditautkan.</p>
+        <% } %>
+        <div class="kv-list">
+          <% articles.forEach(a => { %>
+            <div class="row">
+              <span class="k">#<%= a.id %></span>
+              <span><%= a.title %> &mdash; <span class="mono" style="color:var(--ink-soft);"><%= a.cover_image_url %></span></span>
+            </div>
+          <% }) %>
+        </div>
+      </div>
+
+      <div class="footnote">Cover image bersifat tautan referensi saja &mdash; tidak diproses ulang di server.</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

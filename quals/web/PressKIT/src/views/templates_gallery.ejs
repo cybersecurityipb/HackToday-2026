@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Templates — PressKit</title>
+  <link rel="stylesheet" href="/static/css/presskit.css">
+</head>
+<body>
+<div class="shell">
+  <%- include('_sidebar', { active }) %>
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title" style="font-size:18px;">Templates</div>
+      <div class="who"><span class="mono"><%= session.name %></span></div>
+    </div>
+    <div class="content">
+      <span class="eyebrow">Template Bawaan</span>
+      <h1 class="page-title">Galeri Template</h1>
+      <p class="page-sub">Jangan utak-atik template bawaan. Nanti rusak.</p>
+
+      <div class="tpl-grid" style="margin-top:24px;">
+        <div class="tpl-card">
+          <div class="tpl-thumb thumb-standard">Aa</div>
+          <div class="info"><div class="name">Standard</div><div class="desc">Tata letak baku untuk berita umum, serif klasik.</div></div>
+        </div>
+        <div class="tpl-card">
+          <div class="tpl-thumb thumb-magazine">Aa</div>
+          <div class="info"><div class="name">Magazine</div><div class="desc">Feature story panjang dengan aksen warna hangat.</div></div>
+        </div>
+        <div class="tpl-card">
+          <div class="tpl-thumb thumb-breaking">Aa</div>
+          <div class="info"><div class="name">Breaking News</div><div class="desc">Kontras tinggi, aksen merah, untuk berita mendesak.</div></div>
+        </div>
+        <div class="tpl-card">
+          <div class="tpl-thumb thumb-minimal">Aa</div>
+          <div class="info"><div class="name">Minimal</div><div class="desc">Tanpa header/footer, fokus penuh pada teks.</div></div>
+        </div>
+      </div>
+
+      <div class="footnote">Template dikelola oleh tim desain redaksi. Perubahan struktural memerlukan review.</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

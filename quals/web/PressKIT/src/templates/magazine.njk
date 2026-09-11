@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<style>
+  body { font-family: 'Trebuchet MS', Arial, sans-serif; margin: 0; background: #fff8ef; color: #2b2118; }
+  header.site { padding: 18px 32px; background: #2b2118; color: #f2d9a8; font-weight: 700; letter-spacing: 0.12em; font-size: 12px; text-transform: uppercase; }
+  .wrap { max-width: 700px; margin: 0 auto; padding: 36px 32px; }
+  h1 { font-family: Georgia, serif; font-size: 34px; line-height: 1.2; margin: 0 0 6px; color: #6b3f1d; }
+  .byline { font-size: 13px; color: #8a6b47; margin-bottom: 20px; font-style: italic; }
+  .pullquote { border-left: 4px solid #c98a3c; padding: 10px 18px; margin: 22px 0; font-family: Georgia, serif; font-size: 19px; font-style: italic; color: #6b3f1d; background: #fdeecb; }
+  .body-text { font-size: 16px; line-height: 1.75; }
+  footer.site { margin-top: 44px; padding: 16px 32px; background: #f2d9a8; font-size: 12px; color: #6b3f1d; }
+</style>
+</head>
+<body>
+  {% if layout.header %}<header class="site">PressKit Magazine</header>{% endif %}
+  <div class="wrap">
+    <h1>{{ title }}</h1>
+    <div class="byline">Ditulis oleh {{ author }}</div>
+    <div class="pullquote">Sorotan edisi khusus - tata letak majalah dengan aksen warna hangat.</div>
+    <div class="body-text">
+      <p>Pratinjau menggunakan template Magazine, dirancang untuk artikel panjang dan feature story dengan nuansa visual yang lebih hidup.</p>
+    </div>
+  </div>
+  {% if layout.footer %}<footer class="site">PressKit &middot; Edisi Digital</footer>{% endif %}
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= article.title %> — PressKit</title>
+  <link rel="stylesheet" href="/static/css/presskit.css">
+</head>
+<body>
+<div class="shell">
+  <%- include('_sidebar', { active }) %>
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title" style="font-size:18px;">Edit Artikel</div>
+      <div class="who">
+        <span class="mono"><%= session.name %></span>
+        <form method="POST" action="/logout" style="margin:0"><button class="btn ghost" type="submit">Keluar</button></form>
+      </div>
+    </div>
+    <div class="content">
+      <span class="eyebrow">Article #<%= article.id %></span>
+      <h1 class="page-title"><%= article.title %></h1>
+      <p class="page-sub">Template: <span class="mono"><%= article.template %></span></p>
+
+      <div class="card" style="margin-top:24px;">
+        <h3 style="font-size:14px;margin-bottom:14px;">Detail Artikel</h3>
+        <div class="row-2">
+          <div class="field"><label>Judul</label><input type="text" id="f-title" value="<%= article.title %>"></div>
+          <div class="field"><label>Penulis</label><input type="text" id="f-author" value="<%= article.author %>"></div>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>Template</label>
+            <select id="f-template">
+              <option value="standard" <%= article.template==='standard'?'selected':'' %>>Standard</option>
+              <option value="magazine" <%= article.template==='magazine'?'selected':'' %>>Magazine</option>
+              <option value="breaking-news" <%= article.template==='breaking-news'?'selected':'' %>>Breaking News</option>
+              <option value="minimal" <%= article.template==='minimal'?'selected':'' %>>Minimal</option>
+            </select>
+          </div>
+          <div class="field"><label>Cover Image URL</label><input type="url" id="f-cover" value="<%= article.cover_image_url || '' %>" placeholder="https://cdn.presskit.local/..."></div>
+        </div>
+        <button class="btn" id="save-basic" type="button">Simpan</button>
+        <span id="save-status" style="margin-left:10px;font-size:13px;color:var(--ink-soft);"></span>
+      </div>
+
+      <div class="card" style="margin-top:20px;">
+        <h3 style="font-size:14px;margin-bottom:6px;">Customize Template (Advanced)</h3>
+        <p class="page-sub" style="margin-top:0;margin-bottom:12px;">
+          Tempel konfigurasi JSON untuk digabungkan (deep merge) ke dalam opsi artikel ini.
+          Contoh: <span class="mono">{"layout":{"header":false}}</span>
+        </p>
+        <textarea class="jsoncode" id="customize-json"><%= JSON.stringify(options, null, 2) %></textarea>
+        <div style="margin-top:10px;">
+          <button class="btn" id="customize-btn" type="button">Terapkan Customize</button>
+          <button class="btn ghost" id="config-btn" type="button">Lihat Resolved Config</button>
+        </div>
+        <div class="status-line" id="customize-status"></div>
+        <pre class="mono" id="config-output" style="display:none;background:#1e1c18;color:#d8d2c2;padding:14px;border-radius:6px;font-size:12px;margin-top:10px;overflow:auto;"></pre>
+      </div>
+
+      <div class="card" style="margin-top:20px;">
+        <div class="preview-toolbar">
+          <h3 style="font-size:14px;margin:0;">Preview as Website</h3>
+          <button class="btn red" id="preview-btn" type="button">Generate Preview</button>
+        </div>
+        <div class="preview-frame-wrap">
+          <iframe id="preview-frame" srcdoc="<p style='font-family:sans-serif;color:#999;padding:20px;'>Belum ada pratinjau.</p>"></iframe>
+        </div>
+        <div class="status-line" id="preview-status"></div>
+      </div>
+
+      <div class="footnote">presskit-app/1.0 &middot; article-id=<%= article.id %></div>
+    </div>
+  </div>
+</div>
+<script>
+const articleId = <%= article.id %>;
+
+document.getElementById('save-basic').addEventListener('click', async () => {
+  const status = document.getElementById('save-status');
+  status.textContent = 'Menyimpan...';
+  const res = await fetch(`/api/articles/${articleId}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      title: document.getElementById('f-title').value,
+      author: document.getElementById('f-author').value,
+      template: document.getElementById('f-template').value,
+      cover_image_url: document.getElementById('f-cover').value,
+    }),
+  });
+  status.textContent = res.ok ? 'Tersimpan.' : 'Gagal menyimpan.';
+});
+
+document.getElementById('customize-btn').addEventListener('click', async () => {
+  const status = document.getElementById('customize-status');
+  let parsed;
+  try {
+    parsed = JSON.parse(document.getElementById('customize-json').value);
+  } catch (e) {
+    status.textContent = 'JSON tidak valid.';
+    return;
+  }
+  status.textContent = 'Menerapkan...';
+  const res = await fetch(`/api/articles/${articleId}/customize`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ options: parsed }),
+  });
+  const data = await res.json();
+  status.textContent = res.ok ? 'Customize diterapkan.' : (data.error || 'Gagal.');
+});
+
+document.getElementById('config-btn').addEventListener('click', async () => {
+  const out = document.getElementById('config-output');
+  out.style.display = 'block';
+  out.textContent = 'Memuat...';
+  const res = await fetch(`/api/articles/${articleId}/config`);
+  const data = await res.json();
+  out.textContent = JSON.stringify(data.resolved, null, 2);
+});
+
+document.getElementById('preview-btn').addEventListener('click', async () => {
+  const status = document.getElementById('preview-status');
+  const frame = document.getElementById('preview-frame');
+  status.textContent = 'Merender pratinjau...';
+  const res = await fetch(`/api/articles/${articleId}/preview`, { method: 'POST' });
+  const data = await res.json();
+  if (res.ok && data.html) {
+    frame.srcdoc = data.html;
+    status.textContent = 'Pratinjau berhasil dibuat.';
+  } else {
+    status.textContent = data.error || 'Gagal membuat pratinjau.';
+  }
+});
+</script>
+</body>
+</html>

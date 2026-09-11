@@ -1,0 +1,20 @@
+{
+  "name": "presskit",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PressKit - internal article/CMS platform",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start:app": "node src/app.js",
+    "start:renderer": "node src/preview-renderer.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "ejs": "^3.1.10",
+    "express": "^4.19.2",
+    "nunjucks": "^3.2.4"
+  }
+}

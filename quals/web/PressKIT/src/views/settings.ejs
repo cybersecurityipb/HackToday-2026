@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Settings — PressKit</title>
+  <link rel="stylesheet" href="/static/css/presskit.css">
+</head>
+<body>
+<div class="shell">
+  <%- include('_sidebar', { active }) %>
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title" style="font-size:18px;">Settings</div>
+      <div class="who"><span class="mono"><%= session.name %></span></div>
+    </div>
+    <div class="content">
+      <span class="eyebrow">Dokumentasi Internal</span>
+      <h1 class="page-title">Opsi Customize yang Didukung</h1>
+      <p class="page-sub">Referensi singkat untuk tim redaksi saat menggunakan fitur "Customize Template".</p>
+
+      <div class="card" style="margin-top:24px;">
+        <div class="kv-list">
+          <div class="row"><span class="k">theme</span><span>String. Preset warna tampilan pratinjau (default, warm, alert).</span></div>
+          <div class="row"><span class="k">layout.header</span><span>Boolean. Menampilkan/menyembunyikan header situs pada pratinjau.</span></div>
+          <div class="row"><span class="k">layout.footer</span><span>Boolean. Menampilkan/menyembunyikan footer situs pada pratinjau.</span></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <h3 style="font-size:14px;margin-bottom:8px;">Catatan Tim Platform</h3>
+        <p class="page-sub" style="margin:0;">
+          Opsi di luar daftar di atas belum didokumentasikan secara resmi dan dapat berubah
+          tanpa pemberitahuan. Silakan hubungi tim platform bila memerlukan kapabilitas
+          konfigurasi tambahan pada pipeline rendering.
+        </p>
+      </div>
+
+      <div class="footnote">presskit-app/1.0 &middot; docs terakhir diperbarui oleh tim redaksi</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
