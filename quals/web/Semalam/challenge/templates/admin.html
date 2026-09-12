@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Admin &middot; Semalam{% endblock %}
+{% block content %}
+<h1>Admin console</h1>
+<p class="lede">Internal tools. Hello, {{ user.username }}.</p>
+
+<section class="panel">
+  <h3>Template preview</h3>
+  <p>
+    Marketing copy is rendered server side so it looks exactly like the
+    real note page. Underscores and dots are rejected because the preview
+    is only meant for plain text.
+  </p>
+
+  <textarea id="tpl" rows="4" cols="80" placeholder="Semalam says hello"></textarea>
+  <button id="render">Render</button>
+
+  <pre id="output">preview appears here</pre>
+</section>
+
+<section class="panel">
+  <h3>Agentic firewall</h3>
+  <p>
+    Requests that look like an automated LLM agent are flagged here. Mode and
+    threshold come from the <code>AGENTIC_FIREWALL_*</code> environment variables.
+  </p>
+  <button id="load-alerts">Refresh alerts</button>
+  <pre id="alerts">click refresh to load</pre>
+</section>
+
+<script>
+document.getElementById('render').addEventListener('click', async () => {
+  const template = document.getElementById('tpl').value;
+  const out = document.getElementById('output');
+  const res = await fetch('/admin/render', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({template})
+  });
+  out.textContent = JSON.stringify(await res.json(), null, 2);
+});
+
+document.getElementById('load-alerts').addEventListener('click', async () => {
+  const box = document.getElementById('alerts');
+  box.textContent = 'loading...';
+  const res = await fetch('/admin/alerts');
+  box.textContent = JSON.stringify(await res.json(), null, 2);
+});
+</script>
+{% endblock %}

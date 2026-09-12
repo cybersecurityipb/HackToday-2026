@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Public notes</h1>
+<p class="lede">Everything your team has published, newest first.</p>
+
+<ul class="notes">
+  {% for note in notes %}
+  <li>
+    <h2>{{ note.title }}</h2>
+    <p>{{ note.body }}</p>
+    <small>by {{ note.author }} &middot; id {{ note.id }}</small>
+  </li>
+  {% endfor %}
+</ul>
+
+<section class="panel">
+  <h3>Developer notes</h3>
+  <p>
+    The mobile client talks to <code>GET /api/notes/search?q=&lt;title&gt;</code>.
+    A request filter guards the endpoint; anything that looks like SQL is
+    refused with a <code>403</code>.
+  </p>
+</section>
+{% endblock %}

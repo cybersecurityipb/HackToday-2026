@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Search &middot; Semalam{% endblock %}
+{% block content %}
+<h1>Search notes</h1>
+<form id="search-form">
+  <input type="text" name="q" id="q" value="{{ query }}" placeholder="title contains..." autofocus>
+  <button type="submit">Search</button>
+</form>
+
+<pre id="output">results appear here</pre>
+
+<script>
+const form = document.getElementById('search-form');
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const q = document.getElementById('q').value;
+  const out = document.getElementById('output');
+  out.textContent = 'loading...';
+  try {
+    const res = await fetch('/api/notes/search?q=' + encodeURIComponent(q));
+    const body = await res.json();
+    out.textContent = JSON.stringify(body, null, 2);
+  } catch (err) {
+    out.textContent = 'request failed: ' + err;
+  }
+});
+</script>
+{% endblock %}
