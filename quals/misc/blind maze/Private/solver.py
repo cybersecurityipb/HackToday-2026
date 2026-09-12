@@ -2,96 +2,83 @@ import sys
 import re
 import hashlib
 import base64
-import time  # <-- TAMBAHAN: Import modul time
+import time
 from pwn import *
 from Crypto.Cipher import AES
 from Crypto.Util.Padding import unpad
 
-# Tambah limit rekursi karena DFS labirin bisa sangat dalam
+# Perbesar batas rekursi
 sys.setrecursionlimit(10000)
 
-# ==========================================
-# KONFIGURASI TARGET
-# ==========================================
-HOST = '127.0.0.1'
+HOST = '103.160.213.168'
 PORT = 6767
 
-# Dictionary untuk arah mundur (backtrack)
 OPPOSITE = {'W': 'S', 'S': 'W', 'A': 'D', 'D': 'A'}
 visited = set()
 
 def try_decrypt(pure_path, iv_b64, ct_b64):
-    """
-    Mencoba mendekripsi ciphertext menggunakan hash dari rute murni.
-    """
     try:
-        # 1. Buat Key (SHA-256 dari rute)
         key = hashlib.sha256(pure_path.encode()).digest()
-        
-        # 2. Decode Base64
         iv = base64.b64decode(iv_b64)
         ct = base64.b64decode(ct_b64)
         
-        # 3. Dekripsi AES-CBC & Unpad
         cipher = AES.new(key, AES.MODE_CBC, iv)
         pt = unpad(cipher.decrypt(ct), AES.block_size)
-        
-        return pt.decode() # Mengembalikan teks asli jika berhasil
-    except ValueError:
-        # Jika ValueError (Padding error), berarti kunci salah
-        return None
-    except Exception as e:
+        return pt.decode()
+    except Exception:
         return None
 
-def explore(io, start_time, current_path=""):
+def explore(io, start_time, path_coords, out):
     """
-    Fungsi DFS rekursif untuk menjelajahi labirin.
+    out: Teks buffer layar yang sudah dibaca dari langkah sebelumnya.
     """
-    # 1. Baca layar terminal sampai muncul prompt input
-    out = io.recvuntil(b"Pegerakan (W/A/S/D atau Q untuk quit):\n").decode()
+    # 1. Ekstrak koordinat X dan Y saat ini dari teks 'out'
+    pos_match = re.search(r"Posisi X:(\d+), Y:(\d+)", out)
+    if not pos_match:
+        return
     
-    # 2. Cek apakah kita menginjak Pintu Keluar
+    x, y = int(pos_match.group(1)), int(pos_match.group(2))
+    current_pos = (x, y)
+    visited.add(current_pos)
+
+    # 2. Cek apakah menginjak Pintu Keluar
     if "KAMU MENEMUKAN SEBUAH PINTU KELUAR!" in out:
-        # Ekstrak IV dan FLAG menggunakan Regex
         iv = re.search(r"IV\s+:\s+(.+)", out).group(1).strip()
         ct = re.search(r"FLAG:\s+(.+)", out).group(1).strip()
         
-        log.info(f"Pintu ditemukan di rute: {current_path}")
+        # Konversi koordinat menjadi string arah murni tanpa backtrack
+        pure_path = ""
+        for i in range(len(path_coords) - 1):
+            px, py = path_coords[i]
+            nx, ny = path_coords[i+1]
+            if nx == px and ny == py - 1: pure_path += 'W'
+            elif nx == px and ny == py + 1: pure_path += 'S'
+            elif nx == px - 1 and ny == py: pure_path += 'A'
+            elif nx == px + 1 and ny == py: pure_path += 'D'
+
+        log.info(f"Pintu ditemukan! Rute murni: {pure_path}")
         
-        # Coba buka brankasnya!
-        flag = try_decrypt(current_path, iv, ct)
+        flag = try_decrypt(pure_path, iv, ct)
         
-        if flag and "HackToday{" in flag:
-            elapsed_time = time.time() - start_time  # <-- TAMBAHAN: Kalkulasi waktu
-            
+        if flag and "Hacktoday" in flag:
+            elapsed_time = time.time() - start_time
             log.success("="*50)
             log.success(f"BINGO! KUNCI BENAR!")
-            log.success(f"Rute Valid : {current_path}")
             log.success(f"FLAG       : {flag}")
-            log.success(f"WAKTU SOLVE: {elapsed_time:.2f} detik")  # <-- TAMBAHAN: Cetak waktu
+            log.success(f"WAKTU SOLVE: {elapsed_time:.2f} detik")
             log.success("="*50)
-            
-            # Keluar dari game dengan anggun
             io.sendline(b"Q")
             sys.exit(0)
         else:
             log.warning("Kunci salah (Pintu jebakan). Melanjutkan eksplorasi...")
 
-    # 3. Ekstrak koordinat X dan Y saat ini
-    pos_match = re.search(r"Posisi X:(\d+), Y:(\d+)", out)
-    if not pos_match:
-        return # Safety fail
-    
-    x, y = int(pos_match.group(1)), int(pos_match.group(2))
-    visited.add((x, y))
-    
-    # 4. Deteksi jalur mana yang bisa dilewati (bukan tembok)
+    # 3. Deteksi arah jalan yang bisa dilewati
     available_moves = []
     for d in ['W', 'A', 'S', 'D']:
-        if f"[{d}] Jalan" in out:
+        if f"[{d}] Jalan" in out or f"[{d}] Pintu" in out:
             available_moves.append(d)
             
-    # 5. Lakukan penjelajahan ke cabang yang belum pernah dikunjungi (DFS)
+    # 4. Rekursi DFS
     for move in available_moves:
         nx, ny = x, y
         if move == 'W': ny -= 1
@@ -99,28 +86,45 @@ def explore(io, start_time, current_path=""):
         elif move == 'A': nx -= 1
         elif move == 'D': nx += 1
         
-        if (nx, ny) not in visited:
-            # MAJU: Kirim command ke server
+        next_pos = (nx, ny)
+        if next_pos not in visited:
+            # MAJU: Kirim perintah pergerakan
             io.sendline(move.encode())
             
-            # Rekursi: Jalankan fungsi ini lagi di koordinat baru, oper start_time
-            explore(io, start_time, current_path + move)
+            # BACA layar setelah maju
+            next_out = io.recvuntil(b"Pegerakan (W/A/S/D atau Q untuk quit):\n").decode()
             
-            # MUNDUR (Backtrack)
+            # REKURSI dengan posisi baru dan layar baru
+            explore(io, start_time, path_coords + [next_pos], next_out)
+            
+            # MUNDUR (Backtrack) jika buntu
             back_move = OPPOSITE[move]
             io.sendline(back_move.encode())
             
-            # Baca output layar saat mundur
+            # BACA layar agar sinkron sebelum loop berlanjut
             io.recvuntil(b"Pegerakan (W/A/S/D atau Q untuk quit):\n")
 
 def main():
-    start_time = time.time()  # <-- TAMBAHAN: Mulai stopwatch
+    start_time = time.time()
     log.info(f"Menghubungkan ke server {HOST}:{PORT}...")
     io = remote(HOST, PORT)
     
-    # Memulai Bot DFS
-    log.info("Memulai pencarian algoritma DFS secara online...")
-    explore(io, start_time, "")
+    # Baca data pertama kali dari server
+    out = io.recvuntil(b"Pegerakan (W/A/S/D atau Q untuk quit):\n").decode()
+    
+    pos_match = re.search(r"Posisi X:(\d+), Y:(\d+)", out)
+    if not pos_match:
+        log.failure("Gagal membaca posisi awal dari server!")
+        return
+    
+    start_x, start_y = int(pos_match.group(1)), int(pos_match.group(2))
+    start_pos = (start_x, start_y)
+    visited.add(start_pos)
+    
+    log.info(f"Titik awal terdeteksi di X:{start_x}, Y:{start_y}. Memulai pencarian DFS...")
+    
+    # Panggil explore dengan mengoper data layar 'out'
+    explore(io, start_time, [start_pos], out)
 
 if __name__ == "__main__":
     main()
