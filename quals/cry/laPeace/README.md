@@ -1,13 +1,13 @@
-# La Peace
+# Mamah, aku ga dapet KI 
 
 ## Challenge Info
 * **Author:** juliussy
-* **Flag:** `HackToday26{d14mond5_d14m0nds_th4t5_l4_p34c3_wh4t_15_l4_p34c3}`
+* **Flag:** `HackToday26{aduh_m44f_k4l0_g4mp4ng_4w4k_g4_d4p3t_KI_s3m_1n1}`
 
 ---
 
 ## Description
-> La peace what is la peace
+> Seorang mahasiswa nekat mencoba kriptograf. Padahal dia ga dapet matkul Keamanan Informasi semester ini.
 
 ---
 

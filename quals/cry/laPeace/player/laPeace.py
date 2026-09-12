@@ -8,7 +8,7 @@ FLAG = os.getenv("FLAG", "HackToday26{REDACTED}").encode()
 MOD_BITS = 384
 TRUNC_BITS = 240 
 
-class LaPeace:
+class Gen:
     def __init__(self, seed, a, b, m):
         self.state = seed % m
         self.a = a
@@ -33,7 +33,7 @@ def generate():
     b = randbits(MOD_BITS) % m
     seed = randbits(MOD_BITS) % m
 
-    gen = LaPeace(seed, a, b, m)
+    gen = Gen(seed, a, b, m)
     ciphertext = bytes(f ^ gen.keystream_byte() for f in FLAG)
     leaks = [gen.next_leak() for _ in range(10)]
 

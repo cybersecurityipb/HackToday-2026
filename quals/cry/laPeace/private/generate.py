@@ -4,13 +4,13 @@ from secrets import randbits
 from sympy import nextprime
 
 # FLAG rahasia
-FLAG = b"HackToday26{d14mond5_d14m0nds_th4t5_l4_p34c3_wh4t_15_l4_p34c3}"
+FLAG = b"HackToday26{aduh_m44f_k4l0_g4mp4ng_4w4k_g4_d4p3t_KI_s3m_1n1}"
 
 
 MOD_BITS = 384
 TRUNC_BITS = 240 
 
-class LaPeace:
+class Gen:
     def __init__(self, seed, a, b, m):
         self.state = seed % m
         self.a = a
@@ -37,7 +37,7 @@ def generate():
     b = randbits(MOD_BITS) % m
     seed = randbits(MOD_BITS) % m
 
-    gen = LaPeace(seed, a, b, m)
+    gen = Gen(seed, a, b, m)
 
     # 1. Enkripsi Flag
     ciphertext = bytes(f ^ gen.keystream_byte() for f in FLAG)
