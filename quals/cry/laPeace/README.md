@@ -12,9 +12,9 @@
 ---
 
 ## Hint
-1. Missing 240 bits is way too large for brute force ($2^{240}$), but remember: linear relations between truncated states preserve hidden bounds.
-2. Finding small unknown vectors satisfying modular linear relations is a classic Hidden Number Problem (HNP). Is there a reduction technique built for finding short vectors?
-3. Reaching `leaks[0]` isn't the finish line. LCGs over prime moduli run both ways—don't forget to rewind time before decrypting.
+1. Relasi linear antar-state yang bocor masih nyimpen *bounds* yang ketat.
+2. Coba cari teknik reduksi buat nemuin vektor pendek.
+3. Udah dapet `leaks[0]`? Eits, belum selesai. LCG modulo prima itu bisa jalan dua arah.
 
 ---
 
