@@ -5,7 +5,7 @@
 
 ---
 
-selayaknya soal android aja mas, ini mainnya di carve yak
+selayaknya soal android aja mas
 
 ---
 
