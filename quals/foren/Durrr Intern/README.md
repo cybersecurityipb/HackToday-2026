@@ -2,6 +2,8 @@
 
 ## Author
 Faizylux
+## Note
+Soal buat wave 2
 
 ## Categories
 Forensics
