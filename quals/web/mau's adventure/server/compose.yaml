@@ -1,0 +1,23 @@
+services:
+  app:
+    build:
+      context: .
+    image: hacktoday2026/maus-adventure:latest
+    environment:
+      GZCTF_FLAG: "${GZCTF_FLAG:-HackToday26{endoscopia_means_to_look_inside_the_body_and_mutate_shared_in_memory_references}}"
+      FLAG: "${GZCTF_FLAG:-HackToday26{endoscopia_means_to_look_inside_the_body_and_mutate_shared_in_memory_references}}"
+      PORT: 3000
+      SESSION_SECRET: "${SESSION_SECRET:-ps2_bios_void_secret_key_2026}"
+    ports:
+      - "${PORT:-8080}:3000"
+    init: true
+    restart: unless-stopped
+    pids_limit: 96
+    mem_limit: 256m
+    memswap_limit: 256m
+    cpus: 1.0
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

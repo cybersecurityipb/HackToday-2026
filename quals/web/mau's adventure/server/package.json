@@ -1,0 +1,14 @@
+{
+  "name": "maus-adventure",
+  "version": "1.0.0",
+  "description": "mau's adventure",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "^0.1.65",
+    "express": "^4.21.2",
+    "express-session": "^1.18.1"
+  }
+}
