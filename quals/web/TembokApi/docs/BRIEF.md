@@ -41,11 +41,3 @@ You are not given the internal store, nor any running instance's configuration.
 
 - Node.js 18.1.0, Express 4
 - No database. No login. Single container.
-
-
-## Hints
-
-Available on request from the organiser.
-
----
-
