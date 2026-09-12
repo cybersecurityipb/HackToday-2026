@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Masuk &middot; Semalam{% endblock %}
+{% block content %}
+<h1>Masuk</h1>
+
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+<form method="post" action="{{ url_for('login') }}">
+  <label>Nama pengguna <input type="text" name="username" autocomplete="username"></label>
+  <label>Kata sandi <input type="password" name="password" autocomplete="current-password"></label>
+  <button type="submit">Masuk</button>
+</form>
+
+<p class="muted">
+  Belum punya akun? Buat lewat
+  <code>POST /register</code> (field form <code>username</code> dan
+  <code>password</code>).
+</p>
+{% endblock %}

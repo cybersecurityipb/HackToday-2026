@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Semalam{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <a class="brand" href="{{ url_for('index') }}">semalam<span>.notes</span></a>
+    <nav>
+      <a href="{{ url_for('search_page') }}">Cari</a>
+      {% if user %}
+        <a href="{{ url_for('admin_index') }}">Admin</a>
+        <a href="{{ url_for('logout') }}">Keluar ({{ user.username }})</a>
+      {% else %}
+        <a href="{{ url_for('login') }}">Masuk</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>Semalam &mdash; build pratinjau internal</footer>
+</body>
+</html>

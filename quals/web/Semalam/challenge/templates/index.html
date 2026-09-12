@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Catatan publik</h1>
+<p class="lede">Semua yang sudah dipublikasikan tim, terbaru di atas.</p>
+
+<ul class="notes">
+  {% for note in notes %}
+  <li>
+    <h2>{{ note.title }}</h2>
+    <p>{{ note.body }}</p>
+    <small>oleh {{ note.author }} &middot; id {{ note.id }}</small>
+  </li>
+  {% endfor %}
+</ul>
+
+<section class="panel">
+  <h3>Catatan developer</h3>
+  <p>
+    Klien mobile memakai <code>GET /api/notes/search?q=&lt;judul&gt;</code>.
+    Ada filter request yang menjaga endpoint ini; apa pun yang terlihat seperti
+    SQL ditolak dengan <code>403</code>.
+  </p>
+</section>
+{% endblock %}

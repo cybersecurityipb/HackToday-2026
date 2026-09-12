@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Cari &middot; Semalam{% endblock %}
+{% block content %}
+<h1>Cari catatan</h1>
+<form id="search-form">
+  <input type="text" name="q" id="q" value="{{ query }}" placeholder="judul mengandung..." autofocus>
+  <button type="submit">Cari</button>
+</form>
+
+<pre id="output">hasil muncul di sini</pre>
+
+<script>
+const form = document.getElementById('search-form');
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const q = document.getElementById('q').value;
+  const out = document.getElementById('output');
+  out.textContent = 'memuat...';
+  try {
+    const res = await fetch('/api/notes/search?q=' + encodeURIComponent(q));
+    const body = await res.json();
+    out.textContent = JSON.stringify(body, null, 2);
+  } catch (err) {
+    out.textContent = 'permintaan gagal: ' + err;
+  }
+});
+</script>
+{% endblock %}

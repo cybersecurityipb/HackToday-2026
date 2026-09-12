@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Admin &middot; Semalam{% endblock %}
+{% block content %}
+<h1>Konsol admin</h1>
+<p class="lede">Alat internal. Halo, {{ user.username }}.</p>
+
+<section class="panel">
+  <h3>Pratinjau template</h3>
+  <p>
+    Materi marketing dirender di sisi server agar tampil persis seperti halaman
+    catatan asli. Garis bawah dan titik ditolak karena pratinjau ini hanya untuk
+    teks biasa.
+  </p>
+
+  <textarea id="tpl" rows="4" cols="80" placeholder="Semalam menyapa"></textarea>
+  <button id="render">Render</button>
+
+  <pre id="output">pratinjau muncul di sini</pre>
+</section>
+
+<section class="panel">
+  <h3>Firewall agentic</h3>
+  <p>
+    Request yang terlihat seperti agen LLM otomatis ditandai di sini. Mode dan
+    ambang diatur lewat environment variable <code>AGENTIC_FIREWALL_*</code>.
+  </p>
+  <button id="load-alerts">Muat ulang alert</button>
+  <pre id="alerts">klik muat ulang untuk memuat</pre>
+</section>
+
+<script>
+document.getElementById('render').addEventListener('click', async () => {
+  const template = document.getElementById('tpl').value;
+  const out = document.getElementById('output');
+  const res = await fetch('/admin/render', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({template})
+  });
+  out.textContent = JSON.stringify(await res.json(), null, 2);
+});
+
+document.getElementById('load-alerts').addEventListener('click', async () => {
+  const box = document.getElementById('alerts');
+  box.textContent = 'memuat...';
+  const res = await fetch('/admin/alerts');
+  box.textContent = JSON.stringify(await res.json(), null, 2);
+});
+</script>
+{% endblock %}
