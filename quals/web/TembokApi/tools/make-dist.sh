@@ -7,13 +7,15 @@
 #   versi deploy  (repo ini)              untuk arsip event dan untuk server
 #   versi peserta (tembok-api.zip)        yang dibagikan ke pemain
 #
-# Keduanya IDENTIK untuk semua berkas di app/. Versi peserta hanya membawa
-# app/ + brief. Tanpa Dockerfile, tanpa entrypoint, tanpa catatan deployment.
+# Keduanya IDENTIK untuk semua berkas di src/. Versi peserta hanya membawa src/:
+# tanpa Dockerfile, tanpa entrypoint, tanpa catatan deployment, dan tanpa
+# README — deskripsi soal ditayangkan oleh platform, dan teksnya ada di
+# docs/BRIEF.md.
 #
-# Komentar yang menjelaskan tekniknya sudah dihapus dari sumber bersama, jadi
-# kedua versi sama-sama bersih dan tidak ada salinan kedua yang bisa melenceng.
-# Pemeriksaan di bawah tetap ada sebagai jaring pengaman: kalau suatu saat ada
-# komentar penjelasan masuk lagi, build gagal.
+# Sumbernya bebas komentar, dan itu berlaku untuk kedua versi sekaligus karena
+# keduanya memang berkas yang sama. Tidak ada salinan kedua yang bisa melenceng.
+# Pemeriksaan di bawah adalah jaring pengamannya: kalau suatu saat komentar atau
+# kata yang membocorkan teknik masuk lagi, build gagal.
 #
 set -euo pipefail
 
@@ -29,31 +31,6 @@ mkdir -p "$DEST"
 # --- aplikasi: identik di kedua versi -------------------------------------
 cp -r src "$DEST/src"
 
-# --- brief peserta, tanpa tangga petunjuk ---------------------------------
-# Petunjuk diberikan atas permintaan, jadi tidak boleh ikut di handout.
-# Dipotong dengan Python, bukan sed: brief memakai "---" sebagai pemisah antar
-# bagian, jadi menghapus semua baris "---" akan merusak dokumennya. Yang perlu
-# dibuang hanya bagian Hints beserta pemisah tepat sebelum itu.
-python3 - "$REPO/docs/BRIEF.md" "$DEST/README.md" <<'PY'
-import re, sys
-
-src, out = sys.argv[1], sys.argv[2]
-text = open(src, encoding="utf-8").read()
-
-# buang dari pemisah sebelum "## Hints" sampai akhir
-text = re.split(r"\n---\n+## Hints", text)[0].rstrip()
-
-text += (
-    "\n\n---\n\n"
-    "## Hints\n\n"
-    "Available on request from the organiser.\n"
-)
-
-open(out, "w", encoding="utf-8").write(text)
-PY
-
-rm -rf "$DEST/solve" "$DEST/docs"
-
 echo "[*] pohon: $DEST"
 find "$DEST" -type f | sed "s|$DEST/||" | sort | sed 's/^/    /'
 
@@ -64,7 +41,7 @@ fail=0
 catat() { echo "[-] $1" >&2; fail=1; }
 
 # a) tidak boleh ada artefak solusi
-for bad in solve WRITEUP SOLVE exploit reference payload; do
+for bad in solve WRITEUP SOLVE exploit reference payload brief; do
     find "$DEST" -iname "*$bad*" | grep -q . && catat "artefak '$bad' ada di distribusi"
 done
 
@@ -81,9 +58,19 @@ if LC_ALL=C grep -rInE 'bypass|exploit|vulnerab|kerentanan|celah|symlink|travers
 fi
 
 # c) tidak boleh ada yang terlihat seperti flag sungguhan.
-#    (README memuat bentuk flag, tapi isinya "..." jadi tidak cocok.)
 if LC_ALL=C grep -rInE 'HackToday26\{[ -~]{6,}\}' "$DEST" 2>/dev/null; then
     catat "ada yang terlihat seperti flag"
+fi
+
+# d) tidak boleh ada komentar sama sekali. Pemain membaca sumber ini, jadi
+#    komentar apa pun terbaca sebagai petunjuk — termasuk yang tidak berniat
+#    menjelaskan tekniknya.
+#
+#    Pola // dan /* di sini dijangkarkan ke awal baris. Tanpa jangkar itu,
+#    "https://..." di package-lock.json akan tertangkap dan build gagal padahal
+#    tidak ada yang salah.
+if LC_ALL=C grep -rInE '/\*|\*/|^[[:space:]]*//|<!--|-->' "$DEST" 2>/dev/null; then
+    catat "distribusi membawa komentar"
 fi
 
 [ "$fail" -eq 0 ] || { echo "build distribusi GAGAL" >&2; exit 1; }

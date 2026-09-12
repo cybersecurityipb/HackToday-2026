@@ -1,13 +1,14 @@
 # OSCORP — Tembok Api. Deployment notes
 
-For maintainers, not for players. Player-facing material is `README.md` at the
-repo root and the zip built by `tools/make-dist.sh`.
+For maintainers, not for players. The player-facing description is `README.md`
+at the repo root, hints included; those are handed out on request. The handout
+itself is the zip built by `tools/make-dist.sh`.
 
 ```mermaid
 graph LR
-    A["zona pemain<br/>app/ + brief"] --> B["tembok-api.zip"]
-    C["repo deploy"] --> D["cetak biru<br/>Dockerfile + compose.yaml"]
-    C --> B
+    S["src/<br/>satu berkas, tanpa komentar"]
+    S --> Z["tembok-api.zip<br/>hanya src/"]
+    S --> P["container di host<br/>src/ + Dockerfile + compose.yaml"]
 ```
 
 ## What the challenge is
@@ -36,7 +37,7 @@ exploit and doubles as the regression test.
 ├── Dockerfile                     pinned base image, npm ci
 ├── docker-entrypoint.sh           renders runtime config, seeds, plants the flag
 ├── .env.example
-├── tembok-api.zip                 distributable yang diunggah ke platform
+├── tembok-api.zip                 distributable: isinya hanya src/
 ├── src/
 │   ├── server.js                  the challenge
 │   ├── package.json
@@ -48,6 +49,10 @@ exploit and doubles as the regression test.
 │   └── symbiote.conf.tpl          vault config, rendered at start
 ├── solver/
 │   └── exploit.py                 reference exploit + self-test
+├── docs/
+│   ├── BRIEF.md                   teks untuk deskripsi soal di platform
+│   ├── DEPLOY.md                  this file
+│   └── SOLVE.md                   walkthrough (spoilers)
 ├── tools/
 │   ├── make-dist.sh               builds tembok-api.zip
 │   ├── deploy.sh                  ship sources, build on the host, verify
@@ -62,17 +67,27 @@ builds from source anyway and two files that must stay in step eventually
 drift.
 
 **Two versions, one source.** `src/` is byte-identical in the deploy tree and in
-the handout. The handout is only `src/` plus a brief — no Dockerfile, no
-entrypoint, no deployment notes. Comments that explain the technique were
-removed from the shared source, so both versions are clean at once and there is
-no second copy that can drift.
+the handout. The handout is only `src/` — no Dockerfile, no entrypoint, no
+deployment notes, no README, and **no comments at all**. The challenge
+description is shown by the platform; the text to paste into it is
+`docs/BRIEF.md`.
+
+Comments were removed from the *shared* source, not from the handout alone, so
+each version stays a single file and there is no second copy that can drift.
+What that costs is the inline explanations — which is why the reasoning behind
+the guard and the supervisor lives in this file and in `docs/SOLVE.md` instead
+of next to the code.
+
+The handout is still meant to be read. The decoys survive: `/berkas/:nama` still
+answers `410`, and the two unused helpers are still there, so a player still has
+to work out which path is live.
 
 ```bash
 tools/make-dist.sh          # regenerate tembok-api.zip after any change
 ```
 
-The script fails the build if a spoiler, a solution artefact, or a
-real-looking flag ends up in the handout.
+The script fails the build if a spoiler, a solution artefact, a real-looking
+flag, or **any comment at all** ends up in the handout.
 
 ## Platform contract
 

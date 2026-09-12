@@ -1,13 +1,5 @@
 "use strict";
 
-/*
- * OSCORP — Tembok Api
- * Perimeter control for the Oscorp internal network.
- *
- * Reads operator configuration off the internal store, screens every request
- * against the perimeter rules, and serves the control panel.
- */
-
 const express = require("express");
 const fs = require("fs");
 const path = require("path");
@@ -19,14 +11,8 @@ const BERKAS_INTERNAL = "/srv/tembok";
 const CATATAN_OPERATOR = path.join(BERKAS_INTERNAL, "catatan.conf");
 const KONFIG_VAULT = path.join(BERKAS_INTERNAL, "symbiote.conf");
 
-// Batas ukuran satu berkas yang boleh ditampilkan panel.
 const BATAS_BACA = 1024 * 1024;
 
-// ---------------------------------------------------------------------------
-// Helper
-// ---------------------------------------------------------------------------
-
-// Tampilkan nilai apa pun secara aman untuk pesan galat.
 function jelaskan(nilai) {
   try {
     return JSON.stringify(nilai);
@@ -35,7 +21,6 @@ function jelaskan(nilai) {
   }
 }
 
-// Pembaca konfigurasi gaya ini: "kunci = nilai", abaikan komentar.
 function bacaKonfigurasi(teks) {
   const hasil = {};
   for (const baris of teks.split("\n")) {
@@ -47,10 +32,6 @@ function bacaKonfigurasi(teks) {
   }
   return hasil;
 }
-
-// ---------------------------------------------------------------------------
-// Kunci vault dan flag
-// ---------------------------------------------------------------------------
 
 let FLAG = "";
 try {
@@ -67,10 +48,6 @@ try {
   console.error("[tembok-api] konfigurasi vault tidak terbaca:", err.code || err.message);
 }
 
-// ---------------------------------------------------------------------------
-// Data panel
-// ---------------------------------------------------------------------------
-
 const ATURAN = [
   { nama: "tolak-ssh-luar", sumber: "*:22", aksi: "DENY" },
   { nama: "izinkan-intranet", sumber: "10.0.0.0/8", aksi: "ALLOW" },
@@ -79,12 +56,6 @@ const ATURAN = [
   { nama: "izinkan-pemantauan", sumber: "10.30.4.0/24", aksi: "ALLOW" },
   { nama: "tolak-berkas-terbatas", sumber: "*", aksi: "DENY" },
 ];
-
-// ---------------------------------------------------------------------------
-// Tembok Api — penyaringan permintaan
-//
-// Middleware ini berjalan sebelum handler mana pun.
-// ---------------------------------------------------------------------------
 
 const KATA_TERLARANG = ["symbiote", "confidential", "internal-only"];
 
@@ -122,19 +93,11 @@ app.use((req, res, next) => {
 
 app.use(express.static(path.join(__dirname, "public")));
 
-// ---------------------------------------------------------------------------
-// Panel berkas
-// ---------------------------------------------------------------------------
-
 app.get("/berkas", (req, res) => {
-  // Tanpa nama berkas, panel menampilkan catatan operator bawaan.
   const berkas = req.query.nama || CATATAN_OPERATOR;
 
   let isi;
   try {
-    // Hanya berkas biasa yang boleh dibaca. Pipe, socket, dan device bisa
-    // membuat readFileSync memblokir proses ini selamanya, dan karena panel
-    // berjalan di satu proses, seluruh instance ikut mati tanpa pesan galat.
     const info = fs.statSync(berkas);
     if (!info.isFile()) {
       const galat = new Error("bukan berkas biasa");
@@ -159,29 +122,14 @@ app.get("/berkas", (req, res) => {
   res.type("text/plain").send(isi);
 });
 
-/*
- * Versi 1.2 memakai bentuk ini:
- *
- *   const berkas = path.join(BERKAS_INTERNAL, req.query.nama);
- *   res.send(fs.readFileSync(berkas).toString());
- *
- * Diganti di 1.3.
- */
-
-// Dinonaktifkan sejak 1.4. Disisakan supaya dasbor pemantauan lama tidak error.
 app.get("/berkas/:nama", (req, res) => {
   res.status(410).type("text/plain").send("Jalur lama dinonaktifkan.\n");
 });
 
-// Tidak dipanggil sejak 1.3.
 function periksaBerkasInternal(nama) {
   if (typeof nama !== "string") return false;
   return /^\/srv\/tembok\/[a-z0-9._-]+\.conf$/.test(nama);
 }
-
-// ---------------------------------------------------------------------------
-// Vault operator
-// ---------------------------------------------------------------------------
 
 app.post("/vault", (req, res) => {
   const dikirim = typeof req.body.kunci === "string" ? req.body.kunci.trim() : "";
@@ -194,12 +142,6 @@ app.post("/vault", (req, res) => {
   res.type("text/plain").send(FLAG + "\n");
 });
 
-// ---------------------------------------------------------------------------
-// Endpoint pendukung panel
-// ---------------------------------------------------------------------------
-
-// Dipakai panel versi lama sebelum penyimpanan terpusat. Panel sekarang
-// memakai /berkas langsung, jadi ini tinggal arsip.
 function bersihkanNamaBerkas(nama) {
   if (typeof nama !== "string") return "";
   return nama.replace(/\.\./g, "").replace(/^\/+/, "");
@@ -219,7 +161,6 @@ app.get("/api/aturan", (req, res) => {
   res.json(ATURAN);
 });
 
-// Panel operator memakai token yang diterbitkan di luar jalur HTTP.
 app.get("/api/operator", (req, res) => {
   if (!req.headers["x-operator-token"]) {
     return res.status(401).json({ galat: "token operator diperlukan" });
