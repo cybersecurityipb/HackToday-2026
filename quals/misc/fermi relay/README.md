@@ -319,18 +319,7 @@ fi = 0.1
 fc = 0.2
 L = 200
 ```
-
-And it provides a download button:
-
-```text
-Download observatory log
-```
-
-This downloads:
-
-```text
-observation.log
-```
+The observatory log is available, but it is not released immediately. The portal asks the player to conclude the research first.
 
 ## 13. Calculate The Drake Equation
 
@@ -347,7 +336,21 @@ N = 10 x 0.5 x 2 x 0.5 x 0.1 x 0.2 x 200
 N = 20
 ```
 
-The result is not only a fictional estimate of detectable civilizations. It is also the index for the final log.
+The result is not only a fictional estimate of detectable civilizations. It is also the required research conclusion.
+
+Submit this value in the portal popup:
+
+```text
+20
+```
+
+If the answer is correct, the portal downloads:
+
+```text
+observation.log
+```
+
+The same value is also the index for the final log.
 
 ## 14. Decode The Observatory Log
 
