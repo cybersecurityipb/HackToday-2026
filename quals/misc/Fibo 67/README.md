@@ -1,4 +1,5 @@
 # Fibo 67
+note: ini soal NC
 
 ## Author
 nuby
