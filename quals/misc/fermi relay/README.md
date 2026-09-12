@@ -14,9 +14,7 @@ Reconstruct the relay’s findings and determine what the researchers concluded.
 ## Hint
 
 # Flag
-```
 ### HackToday26{there_is_a_high_chance_we_might_not_be_alone_according_to_the_drake_equation}
-```
 
 
 # Solution
