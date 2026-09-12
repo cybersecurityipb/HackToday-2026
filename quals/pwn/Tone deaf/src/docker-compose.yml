@@ -1,0 +1,10 @@
+services:
+  tonedeaf:
+    build: .
+    image: tonedeaf
+    container_name: tonedeaf
+    restart: always
+    environment:
+      GZCTF_FLAG: "${GZCTF_FLAG:-HackToday26{tonedeaf_local_dynamic_flag}}"
+    ports:
+      - "1337:1337"
