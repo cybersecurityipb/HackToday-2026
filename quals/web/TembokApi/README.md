@@ -1,6 +1,6 @@
 # Tembok Api
 
-**Author:** <isi nama di sini>
+**Author:** UTARA
 
 ## Deskripsi
 
