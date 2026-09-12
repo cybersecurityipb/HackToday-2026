@@ -1,4 +1,4 @@
-# Word di Press
+# bukan omon-omon
 
 ## Author : 
 `asburg`
@@ -13,6 +13,7 @@ selayaknya soal android aja mas, ini mainnya di carve yak
 
 [https://drive.google.com/file/d/1o4839BaBDrqSeT9TPuvJJOUQlfpiakBp/view?usp=sharing
 ](https://www.dropbox.com/scl/fi/u0tydlxba9w5w1af51csc/chall.7z?rlkey=wup6iingn6arraxopxhapllad&st=ds4vh335&dl=0)
+
 SHA256: 09b26c1bad75daef35366827c8586a92888f8cbd290c87be7885735a3240c676
 
 ---
