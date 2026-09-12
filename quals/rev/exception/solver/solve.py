@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Static reference solver. Reads only the participant ELF, not flag.txt."""
 import argparse
 import json
 import sys
