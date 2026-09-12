@@ -1,5 +1,7 @@
 # Semalam — Web Exploitation (Hard)
 
+## Author : 'Syalim'
+
 Sebuah layanan berbagi catatan punya filter SQL naif di depan API pencarian,
 plus fitur pratinjau template yang terselip di konsol admin. Untuk dapat flag,
 kamu harus merangkai tiga bug: bypass filter, privilege escalation, dan sandbox
