@@ -2,7 +2,7 @@
 
 ## Challenge Info
 * **Author:** juliussy
-* **Flag:** `HackToday26{d14m0nd_d14m0nd_d14m0nd_d14m0nd_th4t5_l4_p34c3_wh4t_15_50m3_gr33k_5h1t_wh4t_th3_f_15_l4_p34c3_th4t5_l4_p34c3_th4t5_l4_p34c3}`
+* **Flag:** `HackToday26{d14mond5_d14m0nds_th4t5_l4_p34c3_wh4t_15_l4_p34c3}`
 
 ---
 
