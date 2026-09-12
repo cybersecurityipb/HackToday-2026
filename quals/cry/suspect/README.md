@@ -15,7 +15,7 @@ Lho? RSA lagi? wait..
 
 ## Flag
 ```text
-HackToday26{bWFhcCBrdXJhbmcga3JlYXRpcCwgbmVrc3RheW0ga2l0YSBiYW50YWkg_[TEAM HASH]}
+HackToday26{dGFodW4gZGVwYW4gcGFzdGkgbGViaWggbWVuYXJpayAg_[TEAM HASH]}
 ```
 
 ## Attachments
