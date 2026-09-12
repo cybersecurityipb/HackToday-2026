@@ -1,6 +1,3 @@
-"""Author's reconstructed semantics, independent of the C++ implementation.
-The public artifact is the ELF, not this model. No flag is stored here.
-"""
 import struct
 
 MAGIC = bytes.fromhex('9d4c581e454826a7')
