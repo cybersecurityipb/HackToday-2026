@@ -16,6 +16,12 @@ username: mahasiswa01
 password: tugaskita123
 ```
 
+## Flag
+
+```
+HackToday26{One_shot_aja_soal_ez_ginian_doang_mah_codex_juga_tembus}
+```
+
 ## Hints
 
 1. Cek protokol koneksinya lewat ALPN/TLS, bukan asumsi HTTP/1.1.
