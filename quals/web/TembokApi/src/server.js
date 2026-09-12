@@ -9,7 +9,7 @@ const PORT = process.env.PORT || 3000;
 
 const BERKAS_INTERNAL = "/srv/tembok";
 const CATATAN_OPERATOR = path.join(BERKAS_INTERNAL, "catatan.conf");
-const KONFIG_VAULT = path.join(BERKAS_INTERNAL, "symbiote.conf");
+const BERKAS_KUNCI = path.join(BERKAS_INTERNAL, "key.txt");
 
 const BATAS_BACA = 1024 * 1024;
 
@@ -19,18 +19,6 @@ function jelaskan(nilai) {
   } catch (err) {
     return String(nilai);
   }
-}
-
-function bacaKonfigurasi(teks) {
-  const hasil = {};
-  for (const baris of teks.split("\n")) {
-    const t = baris.trim();
-    if (!t || t.startsWith("#") || t.startsWith(";")) continue;
-    const i = t.indexOf("=");
-    if (i === -1) continue;
-    hasil[t.slice(0, i).trim()] = t.slice(i + 1).trim();
-  }
-  return hasil;
 }
 
 let FLAG = "";
@@ -43,9 +31,9 @@ try {
 
 let KUNCI_VAULT = "";
 try {
-  KUNCI_VAULT = bacaKonfigurasi(fs.readFileSync(KONFIG_VAULT, "utf8")).kunci_operator || "";
+  KUNCI_VAULT = fs.readFileSync(BERKAS_KUNCI, "utf8").trim();
 } catch (err) {
-  console.error("[tembok-api] konfigurasi vault tidak terbaca:", err.code || err.message);
+  console.error("[tembok-api] kunci vault tidak terbaca:", err.code || err.message);
 }
 
 const ATURAN = [
@@ -57,7 +45,7 @@ const ATURAN = [
   { nama: "tolak-berkas-terbatas", sumber: "*", aksi: "DENY" },
 ];
 
-const KATA_TERLARANG = ["symbiote", "confidential", "internal-only"];
+const KATA_TERLARANG = ["key", "confidential", "internal-only"];
 
 function kataTerlarang(permintaan) {
   const bagian = [permintaan.query, permintaan.body, permintaan.headers];

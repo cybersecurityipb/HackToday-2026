@@ -44,9 +44,9 @@ exploit and doubles as the regression test.
 │   ├── package-lock.json
 │   └── public/                    the panel (static)
 ├── rootfs/
-│   └── opt/tembok/catatan.conf    operator notes; disemai ke /srv/tembok saat start
-├── templates/
-│   └── symbiote.conf.tpl          vault config, rendered at start
+│   └── opt/tembok/
+│       ├── catatan.conf           catatan operator; disemai ke /srv/tembok saat start
+│       └── key.txt                kunci vault; nilai tetap, bukan dari environment
 ├── solver/
 │   └── exploit.py                 reference exploit + self-test
 ├── docs/
@@ -98,11 +98,13 @@ deployment that supplies some other name will not start.
 | Variable | Per team? | Notes |
 | --- | --- | --- |
 | `GZCTF_FLAG` | **yes** — the platform sets it | The container refuses to start without it, deliberately: the source is handed to players, so a default would leak the live flag |
-| `TEMBOK_KUNCI` | no — the same everywhere | The vault key. Shared by design: a leaked exploit chain still has to be run against each team's own instance to return that team's flag |
 | `TEMBOK_PORT` | per host | Host port only; the container port is always `3000` |
 
-`compose.yaml` carries placeholder defaults for both variables so the challenge
-runs locally with no configuration. Those defaults are **not** a live flag.
+The vault key is deliberately **not** an environment variable. Its value is the
+same on every instance and organisers should not have to configure anything for
+it, so it is hardcoded as a file: `rootfs/opt/tembok/key.txt`. `compose.yaml`
+carries a placeholder default for the flag so the challenge runs locally with no
+configuration; that default is **not** a live flag.
 
 `container_name` is deliberately not set: the platform runs one instance per
 team, and a fixed name collides as soon as two land on the same host.
@@ -145,25 +147,62 @@ Dependencies are pinned the same way: `npm ci` with a committed
 `package-lock.json`. `express` is declared as `^4.18.2`, so `npm install` would
 resolve a different tree on every build.
 
-## Three things the deployment must not get wrong
+## Four things the deployment must not get wrong
 
 ### 1. The flag must never exist on disk or in the environment
 
 The file sink reads any path, so a flag in a file is a one-request solve, and a
-flag in the environment is reachable at `/proc/self/environ`. The entrypoint
-therefore writes the flag to `/run/tembok/flag`, the app reads it at start and
-unlinks it, and the entrypoint `unset`s `GZCTF_FLAG` and `TEMBOK_KUNCI` before
-starting node. After that the flag lives only in process memory. Both dead ends
-are asserted in `docs/SOLVE.md`.
+flag in the environment is reachable through `/proc`. The entrypoint therefore
+writes the flag to `/run/tembok/flag`, the app reads it at start and unlinks it,
+and the entrypoint `unset`s `GZCTF_FLAG` before starting node. After that the
+flag lives only in process memory.
 
-### 2. The vault key must not ship in the handout
+Unsetting the variable is **not** enough by itself, and that was measured the
+hard way. Docker puts the container environment in the memory block belonging to
+PID 1, and `unset` only rewrites the shell's own list — `/proc/1/environ` keeps
+the original block, so both secrets stayed readable:
+
+    GET /berkas?nama=/proc/1/environ   ->  HTTP 200
+    TEMBOK_KUNCI=...  GZCTF_FLAG=HackToday26{...}
+    (the key was still an environment variable at the time)
+
+One request returned the key and the flag together, skipping the whole challenge.
+What closes it is the uid boundary — `/proc/<pid>/environ` is `0400`, owned by its
+process — so the app must not run as root. See the next section.
+
+Both dead ends are asserted in `docs/SOLVE.md`.
+
+### 2. The app must not run as root
+
+A root app can read the environ of every root process in the container,
+including PID 1's, and PID 1's is where Docker left `GZCTF_FLAG`. So the
+entrypoint stays root — its memory block is then root-owned and unreadable by
+the app — while node is dropped to the image's `node` user through `setpriv`.
+
+Two consequences fall out of that:
+
+- `cap_drop: ALL` alone is not enough. Measured: with every capability dropped
+  `setpriv` fails with `setresuid failed: Operation not permitted`. `SETUID` and
+  `SETGID` are added back, and nothing else.
+- There is no `chown` anywhere, because `chown` needs `CAP_CHOWN` and that stays
+  dropped. `/run/tembok` gets its ownership from the tmpfs `uid=`/`gid=` mount
+  options, and the flag is written **as** the app user through stdin, so it never
+  appears in any process's arguments. The entrypoint verifies that ownership at
+  start and refuses to run if it is wrong, rather than silently serving an
+  instance that can never read its flag.
+
+### 3. The vault key must not ship in the handout
 
 The app source is whitebox, so a real key committed in `src/` would be readable
-by every player. The repo holds a template; the entrypoint renders the real
-value from `TEMBOK_KUNCI` at container start. `tools/make-dist.sh` fails if a
-`HackToday26{...}`-shaped string reaches the handout.
+by every player. The real key lives in `rootfs/opt/tembok/key.txt`, which is
+never part of the handout; the entrypoint copies it into the store at start.
 
-### 3. The file sink must reject non-regular files
+The handout ships its own `key.txt` holding a **decoy** value, so a player sees
+the shape of the file they are hunting without being handed the answer.
+`tools/make-dist.sh` fails the build if the real key, a `HackToday26{...}`-shaped
+string, or any comment reaches the handout.
+
+### 4. The file sink must reject non-regular files
 
 The same line that makes the challenge solvable also makes it a denial-of-service
 bug: `fs.readFileSync` on `/dev/zero` has no EOF, so it grows its buffer without
@@ -173,7 +212,7 @@ bound, and on a pipe it blocks forever. One request did this:
 | --- | --- | --- |
 | `/berkas?nama=/dev/zero` | RSS climbs until the host dies | `404`, ~16 ms |
 | `/berkas?nama=/proc/self/fd/1` | blocks forever | `404`, ~15 ms |
-| `/berkas?nama=/srv/tembok/symbiote.conf` | `403` (perimeter, as designed) | unchanged |
+| `/berkas?nama=/srv/tembok/key.txt` | `403` (perimeter, as designed) | unchanged |
 
 `src/server.js` rejects anything that is not a regular file, and anything over
 1 MB, before reading. The puzzle is unaffected: the vault config is an ordinary

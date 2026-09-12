@@ -25,7 +25,6 @@ if [ ! -f deploy/.env ]; then
 [-] deploy/.env tidak ada. Isinya:
 
       GZCTF_FLAG=HackToday26{...}
-      TEMBOK_KUNCI=<kunci vault>
       TEMBOK_PORT=<port di host>
 
     Berkas ini tidak ikut git dan tidak boleh ikut.
@@ -38,7 +37,6 @@ set -a
 . deploy/.env
 set +a
 : "${GZCTF_FLAG:?GZCTF_FLAG kosong di deploy/.env}"
-: "${TEMBOK_KUNCI:?TEMBOK_KUNCI kosong di deploy/.env}"
 TEMBOK_PORT="${TEMBOK_PORT:-18301}"
 
 echo "[*] memeriksa koneksi ke $HOST"
@@ -77,7 +75,6 @@ echo "[*] menulis /opt/tembok/.env"
 ssh "$HOST" 'mkdir -p /opt/tembok'
 {
     printf 'GZCTF_FLAG=%s\n' "$GZCTF_FLAG"
-    printf 'TEMBOK_KUNCI=%s\n' "$TEMBOK_KUNCI"
     printf 'TEMBOK_PORT=%s\n' "$TEMBOK_PORT"
 } | ssh "$HOST" 'umask 077 && cat > /opt/tembok/.env && chmod 0600 /opt/tembok/.env'
 

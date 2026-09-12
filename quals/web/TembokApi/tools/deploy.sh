@@ -46,7 +46,7 @@ echo "[*] mengirim sumber ke $HOST"
 # Yang dibersihkan hanya berkas kiriman lama; .env tidak pernah disentuh.
 ssh "$HOST" "mkdir -p $REMOTE_DIR && cd $REMOTE_DIR && rm -rf Dockerfile docker-entrypoint.sh compose.yaml src rootfs templates app entrypoint.sh docker-compose.yml deploy"
 tar --exclude='*/node_modules' --exclude='*/node_modules/*' \
-    -czf - Dockerfile docker-entrypoint.sh compose.yaml src rootfs templates \
+    -czf - Dockerfile docker-entrypoint.sh compose.yaml src rootfs \
   | ssh "$HOST" "tar -xzf - -C $REMOTE_DIR"
 
 echo "[*] membangun dan menjalankan di $HOST (penanda $MARK)"

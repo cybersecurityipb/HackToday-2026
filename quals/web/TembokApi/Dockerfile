@@ -38,7 +38,6 @@ COPY src/public ./public
 # /srv/tembok adalah tmpfs saat runtime: apa pun yang di-bake ke sana akan
 # tertutup dan hilang. docker-entrypoint.sh yang menyalinnya ke tempat yang
 # benar setiap kali container start.
-COPY templates/ /opt/tembok/templates/
 COPY rootfs/ /
 
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh

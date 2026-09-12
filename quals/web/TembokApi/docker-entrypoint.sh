@@ -5,49 +5,84 @@
 # WAJIB idempoten: container yang sama boleh di-restart berkali-kali, dan
 # setiap start harus menghasilkan keadaan yang sama. Jangan pernah menghapus
 # atau memindahkan berkas masukan di sini — versi pertama skrip ini menghapus
-# template-nya sendiri sesudah dipakai, sehingga restart kedua selalu gagal dan
+# berkas masukan itu sesudah dipakai, sehingga restart kedua selalu gagal dan
 # container masuk crash loop tanpa pernah melayani lagi.
+#
+# Aplikasi TIDAK berjalan sebagai root, dan alasannya keras serta terukur.
+# Docker menaruh environment container di blok memori milik PID 1, dan "unset"
+# di shell hanya membersihkan daftar di shell — blok itu tetap utuh di
+# /proc/1/environ. Selama aplikasi berjalan sebagai root, ia bisa membaca
+# berkas itu dan langsung memperoleh flag: satu permintaan, tanpa menyentuh
+# teka-tekinya sama sekali.
+#
+# Pembagiannya karena itu: entrypoint tetap root supaya blok environment-nya
+# menjadi milik root dan tidak terbaca aplikasi, sementara node dijalankan
+# sebagai user biasa. /proc/<pid>/environ memang 0400 milik pemiliknya, jadi
+# batas uid inilah yang menutup kebocoran tersebut.
 #
 set -euo pipefail
 
 # Tidak ada nilai bawaan di sini. Sumber aplikasi dibagikan ke peserta, jadi
-# flag maupun kunci vault tidak boleh punya fallback di dalam kode. Nilai
-# bawaan yang ada di compose.yaml adalah placeholder untuk pengujian lokal.
+# flag tidak boleh punya fallback di dalam kode. Nilai bawaan di compose.yaml
+# adalah placeholder untuk pengujian lokal.
 : "${GZCTF_FLAG:?GZCTF_FLAG tidak diset}"
-: "${TEMBOK_KUNCI:?TEMBOK_KUNCI tidak diset}"
 
-TEMPLATE=/opt/tembok/templates/symbiote.conf.tpl
-if [ ! -f "$TEMPLATE" ]; then
-    echo "[entrypoint] template konfigurasi hilang: $TEMPLATE" >&2
+APP_USER=node
+if ! id "$APP_USER" >/dev/null 2>&1; then
+    echo "[entrypoint] user $APP_USER tidak ada di image" >&2
+    exit 1
+fi
+APP_UID="$(id -u "$APP_USER")"
+APP_GID="$(id -g "$APP_USER")"
+
+# Kalau setpriv hilang, berhenti. Melanjutkan berarti node berjalan sebagai root
+# dan /proc/1/environ terbuka lagi tanpa satu pun pesan galat.
+if ! command -v setpriv >/dev/null 2>&1; then
+    echo "[entrypoint] setpriv tidak ada; menolak menjalankan aplikasi sebagai root" >&2
     exit 1
 fi
 
 CATATAN_BAWAAN=/opt/tembok/catatan.conf
-if [ ! -f "$CATATAN_BAWAAN" ]; then
-    echo "[entrypoint] catatan bawaan hilang: $CATATAN_BAWAAN" >&2
+KUNCI_BAWAAN=/opt/tembok/key.txt
+for f in "$CATATAN_BAWAAN" "$KUNCI_BAWAAN"; do
+    if [ ! -f "$f" ]; then
+        echo "[entrypoint] berkas hilang: $f" >&2
+        exit 1
+    fi
+done
+
+install -d -m 0755 /srv/tembok
+
+# /srv/tembok adalah tmpfs dan filesystem container read-only, jadi direktori
+# ini kosong setiap kali container lahir. Kedua berkas disemai ulang dari
+# salinan di image.
+install -m 0644 "$CATATAN_BAWAAN" /srv/tembok/catatan.conf
+install -m 0644 "$KUNCI_BAWAAN" /srv/tembok/key.txt
+
+# /run/tembok harus bisa ditulis oleh aplikasi: ia yang menghapus flag-nya
+# sendiri sesudah dibaca, dan menghapus berkas butuh izin tulis pada
+# DIREKTORI-nya, bukan pada berkasnya. Kepemilikan itu datang dari opsi tmpfs
+# di compose.yaml, dan diperiksa di sini supaya salah setelnya berhenti dengan
+# berisik alih-alih menghasilkan instance yang selalu menjawab 401.
+pemilik="$(stat -c '%u' /run/tembok)"
+if [ "$pemilik" != "$APP_UID" ]; then
+    echo "[entrypoint] /run/tembok dimiliki uid $pemilik, bukan $APP_UID." >&2
+    echo "[entrypoint] Aplikasi tidak akan bisa membaca flag. Periksa opsi tmpfs." >&2
     exit 1
 fi
 
-install -d -m 0755 /run/tembok /srv/tembok
-
-# /srv/tembok adalah tmpfs dan filesystem container read-only, jadi direktori
-# ini kosong setiap kali container lahir. Catatan operator disemai ulang dari
-# salinan di image supaya panel tetap punya berkas bawaan untuk ditampilkan.
-install -m 0644 "$CATATAN_BAWAAN" /srv/tembok/catatan.conf
-
 # Flag hidup hanya di memori proses: aplikasi membacanya saat start, lalu
 # berkasnya dihapus. Tidak ada salinan di disk maupun di environment.
-printf '%s\n' "$GZCTF_FLAG" > /run/tembok/flag
-chmod 0600 /run/tembok/flag
+#
+# Ditulis SEBAGAI user aplikasi, bukan sebagai root lalu di-chown: chown butuh
+# CAP_CHOWN, dan kemampuan itu memang dibuang. Flag dikirim lewat stdin supaya
+# tidak pernah muncul di argumen proses mana pun.
+printf '%s\n' "$GZCTF_FLAG" | setpriv --reuid="$APP_UID" --regid="$APP_GID" --clear-groups \
+    sh -c 'umask 077 && cat > /run/tembok/flag'
 
-# Kunci vault: nilai tetap untuk semua instance, tapi tidak ikut di sumber yang
-# dibagikan ke peserta. Template-nya tetap ada supaya render bisa diulang.
-sed -e "s|@@KUNCI@@|${TEMBOK_KUNCI}|" "$TEMPLATE" > /srv/tembok/symbiote.conf
-chmod 0644 /srv/tembok/symbiote.conf
-
-# Environment tidak boleh menyimpan keduanya: /proc/self/environ bisa dibaca
-# lewat panel berkas, dan itu akan melewati seluruh rantai soalnya.
-unset GZCTF_FLAG TEMBOK_KUNCI
+# Environment shell dibersihkan supaya proses yang lahir dari sini — termasuk
+# pengawas di bawah — tidak membawa flag.
+unset GZCTF_FLAG
 
 # ---------------------------------------------------------------------------
 # Pengawas
@@ -60,8 +95,12 @@ unset GZCTF_FLAG TEMBOK_KUNCI
 # Jadi aplikasi dijalankan sebagai anak proses dan kita yang mengawasinya.
 # Kalau berhenti menjawab, kita hentikan anak itu supaya container keluar dan
 # restart: unless-stopped mengangkatnya kembali.
+#
+# Pengawas berjalan sebagai root, aplikasinya sebagai APP_USER. Itu disengaja:
+# root boleh mengirim sinyal ke anak mana pun, dan sebaliknya tidak.
 # ---------------------------------------------------------------------------
-node /app/server.js &
+setpriv --reuid="$APP_UID" --regid="$APP_GID" --clear-groups \
+    node /app/server.js &
 APP=$!
 
 trap 'kill -TERM "$APP" 2>/dev/null || true' TERM INT

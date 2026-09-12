@@ -31,6 +31,13 @@ mkdir -p "$DEST"
 # --- aplikasi: identik di kedua versi -------------------------------------
 cp -r src "$DEST/src"
 
+# --- contoh berkas kunci, dengan nilai palsu ------------------------------
+# Peserta melihat bentuk berkas yang dipakai vault, tapi nilainya tidak
+# berlaku di instance mana pun. Kunci yang asli hidup di
+# rootfs/opt/tembok/key.txt dan tidak pernah ikut ke sini; pemeriksaan (e)
+# di bawah yang menjaganya.
+printf '%s\n' 'T3MB0K-4P1-CONTOH-JANGAN-DIPAKAI' > "$DEST/key.txt"
+
 echo "[*] pohon: $DEST"
 find "$DEST" -type f | sed "s|$DEST/||" | sort | sed 's/^/    /'
 
@@ -71,6 +78,12 @@ fi
 #    tidak ada yang salah.
 if LC_ALL=C grep -rInE '/\*|\*/|^[[:space:]]*//|<!--|-->' "$DEST" 2>/dev/null; then
     catat "distribusi membawa komentar"
+fi
+
+# e) kunci vault yang asli tidak boleh ikut terbawa
+KUNCI_ASLI="$(tr -d '\n' < rootfs/opt/tembok/key.txt)"
+if [ -n "$KUNCI_ASLI" ] && LC_ALL=C grep -rIFq "$KUNCI_ASLI" "$DEST" 2>/dev/null; then
+    catat "kunci vault yang asli ada di distribusi"
 fi
 
 [ "$fail" -eq 0 ] || { echo "build distribusi GAGAL" >&2; exit 1; }
