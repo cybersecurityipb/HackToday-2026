@@ -1,4 +1,5 @@
 # Blackjack
+note: soalku pake NC ya
 
 ## Author
 nuby
