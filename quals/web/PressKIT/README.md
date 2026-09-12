@@ -18,6 +18,10 @@ Nanti rusak." Tentu saja kamu akan mengutak-atiknya.
 username: editor
 password: presskit123
 ```
+## Flag
+```
+HackToday26{Dibilangin_Jangan_diotakAtik_Batuuuuuu}
+```
 
 ## Hints
 
