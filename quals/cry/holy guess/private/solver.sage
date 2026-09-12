@@ -76,12 +76,12 @@ def recover(outputs):
     }
 
 
-# HOST = "127.0.0.1"
-# PORT = 5000
-# io = remote(HOST, PORT)
+HOST = "103.160.213.168"
+PORT = 32874
+io = remote(HOST, PORT)
 
 # Kalau local process, ganti dengan:
-io = process(["sage", "chall.sage"])
+# io = process(["sage", "chall.sage"])
 
 outputs = []
 

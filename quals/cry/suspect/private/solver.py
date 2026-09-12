@@ -67,8 +67,8 @@ def dlog_smooth(g, h, mod, order, fac):
 
     return ans
 
-r = process(['python3', 'chall.py'])
-# r = remote(HOST, PORT)
+# r = process(['python3', 'chall.py'])
+r = remote("103.160.213.168", 32877)
 
 r.recvuntil(b"Ciphertext: ")
 enc_r, enc_s = eval(r.recvline().strip())
