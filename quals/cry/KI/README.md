@@ -7,7 +7,7 @@
 ---
 
 ## Description
-> A student decided to try making cryptography challenges, even though they didn't get into the Information Security course this semester.
+> Seorang mahasiswa nekat mencoba kriptografi, padahal ga dapet matkul Keamanan Informasi semester ini.
 
 ---
 
