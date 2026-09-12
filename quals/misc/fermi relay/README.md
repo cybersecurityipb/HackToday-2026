@@ -18,7 +18,8 @@ Reconstruct the relay’s findings and determine what the researchers concluded.
 HackToday26{there_is_a_high_chance_we_might_not_be_alone_according_to_the_drake_equation}
 ```
 
-## Solution
+
+# Solution
 
 The challenge starts from `last_backup.zip`, then moves through local forensics, OSINT, an encrypted audio file, a deployed research portal, and one final log-analysis layer.
 
@@ -38,6 +39,7 @@ last_backup.zip
   -> unlock audio.wav.zip
   -> spectrogram
   -> 6EQUJ5
+  -> recover damaged users.sql
   -> login to web portal
   -> unlock restricted dataset
   -> flag part 2 + Drake Equation values + observatory log
@@ -235,7 +237,27 @@ The spectrogram reveals:
 
 This is also associated with the famous Wow! Signal, reinforcing the SETI/Fermi Paradox theme.
 
-## 9. Use The Web Portal
+## 9. Recover The User Dump
+
+The web portal requires credentials, but `archive/db/users.sql` is not a clean text dump anymore. It is a damaged recovery artifact with binary/noise bytes between printable SQL fragments.
+
+Opening it normally may look corrupted. Inspect the file type or printable strings:
+
+```bash
+file archive/db/users.sql
+strings archive/db/users.sql
+```
+
+The header hints at the intended method:
+
+```text
+FERMI_RECOVERED_SQL_DUMP
+damaged_sector_map=7,12,19
+printable_records_survived
+```
+
+The printable strings recover the important SQL records, including active usernames and their `password_hash` values.
+## 10. Use The Web Portal
 
 The challenge description or initial notes should provide the deployed Fermi Research Relay portal link.
 
@@ -261,7 +283,7 @@ password: $2y$10$XqvUqKQKJrN4o8vgwyhd6OMrF4G4WxMhWp2DeCOOVP0QvMrr0yE.e
 
 The disabled `drake` account should not work.
 
-## 10. Unlock The Restricted Dataset
+## 11. Unlock The Restricted Dataset
 
 After login, the restricted dataset asks for a passphrase.
 
@@ -280,7 +302,7 @@ Use the spectrogram result:
 
 This unlocks the restricted dataset.
 
-## 11. Get Flag Part 2
+## 12. Get Flag Part 2
 
 The unlocked dataset contains flag part 2:
 
@@ -312,7 +334,7 @@ This downloads:
 observation.log
 ```
 
-## 12. Calculate The Drake Equation
+## 13. Calculate The Drake Equation
 
 The Drake Equation is:
 
@@ -329,7 +351,7 @@ N = 20
 
 The result is not only a fictional estimate of detectable civilizations. It is also the index for the final log.
 
-## 13. Decode The Observatory Log
+## 14. Decode The Observatory Log
 
 Open `observation.log`.
 
@@ -374,10 +396,4 @@ Combine the three fragments:
 HackToday26{there_is_a
 _high_chance_we_might_not_be_alone
 _according_to_the_drake_equation}
-```
-
-Final flag:
-
-```text
-HackToday26{there_is_a_high_chance_we_might_not_be_alone_according_to_the_drake_equation}
 ```
