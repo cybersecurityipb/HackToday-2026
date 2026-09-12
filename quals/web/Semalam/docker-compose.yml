@@ -1,0 +1,14 @@
+services:
+  semalam:
+    build: ./challenge
+    container_name: semalam
+    ports:
+      - "8000:8000"
+    environment:
+      FLAG_PATH: /flag
+      DB_PATH: /data/semalam.db
+      AGENTIC_FIREWALL_MODE: monitor
+      AGENTIC_ALERT_LOG: /data/agentic_alerts.jsonl
+    volumes:
+      - ./flag.txt:/flag:ro
+    restart: unless-stopped
