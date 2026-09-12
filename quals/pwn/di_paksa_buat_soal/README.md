@@ -7,7 +7,7 @@ vlengntng
 Binary Exploitation
 
 ## Description
-malas isi desc probset aja buat soal udh malaz
+malas isi desc probset aja buat soal udh di paksa hiks
 
 ## Hint
 Heap
