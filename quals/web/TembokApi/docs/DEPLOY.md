@@ -1,0 +1,248 @@
+# OSCORP — Tembok Api. Deployment notes
+
+For maintainers, not for players. Player-facing material is `README.md` at the
+repo root and the zip built by `tools/make-dist.sh`.
+
+```mermaid
+graph LR
+    A["zona pemain<br/>app/ + brief"] --> B["tembok-api.zip"]
+    C["repo deploy"] --> D["cetak biru<br/>Dockerfile + compose.yaml"]
+    C --> B
+```
+
+## What the challenge is
+
+Two defects in one Node/Express app have to be used **together**; neither is
+enough on its own.
+
+| # | Defect | Effect |
+| --- | --- | --- |
+| 1 | `req.query.nama` can be an **object**, not a string | `fs.readFileSync` duck-types it as a URL, so an attacker-built object names any file |
+| 2 | The perimeter filter and Node decode the value a **different number of times** | a blocked keyword can be smuggled past the filter |
+
+Then a third stage: the file you reach holds the operator key, and the key has
+to be used against `/vault`. The flag is not in any file, so the bypass alone
+never yields it.
+
+`docs/SOLVE.md` is the manual walkthrough; `solver/exploit.py` is the reference
+exploit and doubles as the regression test.
+
+## Layout
+
+```
+.
+├── README.md                      player-facing: deskripsi + hints
+├── compose.yaml                   satu-satunya topologi, dipakai lokal dan di host
+├── Dockerfile                     pinned base image, npm ci
+├── docker-entrypoint.sh           renders runtime config, seeds, plants the flag
+├── .env.example
+├── tembok-api.zip                 distributable yang diunggah ke platform
+├── src/
+│   ├── server.js                  the challenge
+│   ├── package.json
+│   ├── package-lock.json
+│   └── public/                    the panel (static)
+├── rootfs/
+│   └── opt/tembok/catatan.conf    operator notes; disemai ke /srv/tembok saat start
+├── templates/
+│   └── symbiote.conf.tpl          vault config, rendered at start
+├── solver/
+│   └── exploit.py                 reference exploit + self-test
+├── tools/
+│   ├── make-dist.sh               builds tembok-api.zip
+│   ├── deploy.sh                  ship sources, build on the host, verify
+│   └── bootstrap-host.sh          prepare a fresh host, then deploy
+└── dist/
+    └── tembok-api/                intermediate tree used to build the zip
+```
+
+There is exactly one topology file. An earlier version kept a second,
+image-only compose file for the test host; that split is gone, because the host
+builds from source anyway and two files that must stay in step eventually
+drift.
+
+**Two versions, one source.** `src/` is byte-identical in the deploy tree and in
+the handout. The handout is only `src/` plus a brief — no Dockerfile, no
+entrypoint, no deployment notes. Comments that explain the technique were
+removed from the shared source, so both versions are clean at once and there is
+no second copy that can drift.
+
+```bash
+tools/make-dist.sh          # regenerate tembok-api.zip after any change
+```
+
+The script fails the build if a spoiler, a solution artefact, or a
+real-looking flag ends up in the handout.
+
+## Platform contract
+
+The event runs GZCTF, which injects the per-team flag into the container as the
+environment variable **`GZCTF_FLAG`**. The container reads that name; a
+deployment that supplies some other name will not start.
+
+| Variable | Per team? | Notes |
+| --- | --- | --- |
+| `GZCTF_FLAG` | **yes** — the platform sets it | The container refuses to start without it, deliberately: the source is handed to players, so a default would leak the live flag |
+| `TEMBOK_KUNCI` | no — the same everywhere | The vault key. Shared by design: a leaked exploit chain still has to be run against each team's own instance to return that team's flag |
+| `TEMBOK_PORT` | per host | Host port only; the container port is always `3000` |
+
+`compose.yaml` carries placeholder defaults for both variables so the challenge
+runs locally with no configuration. Those defaults are **not** a live flag.
+
+`container_name` is deliberately not set: the platform runs one instance per
+team, and a fixed name collides as soon as two land on the same host.
+
+## Running it
+
+```bash
+docker compose up -d --build
+# panel on http://localhost:18301
+
+python3 solver/exploit.py --host 127.0.0.1 --port 18301 --selftest
+```
+
+`--selftest` exits non-zero unless the whole chain works.
+
+On a real host, `tools/bootstrap-host.sh` installs docker, opens the firewall,
+writes `/opt/tembok/.env`, deploys, and runs the self-test from inside the host.
+`tools/deploy.sh` ships the sources, builds there, and **refuses to report
+success unless the running container carries the sha256 of the local
+`src/server.js`** as `TEMBOK_BUILD`. That gate exists because a silent failure
+here already cost a host: the DoS guard was in the source but had never reached
+the container.
+
+## Version pinning — read this before touching the base image
+
+The entire challenge rests on `fs.readFileSync` accepting a plain object as a
+URL, via duck-typing on `.href` and `.origin`. That behaviour was closed in
+later Node releases. Measured directly:
+
+| Image | `fs.readFileSync(<plain object>)` |
+| --- | --- |
+| `node:18.1.0-bullseye-slim` | **vulnerable** |
+| `node:18-slim` (18.20.x, today) | **safe** — `ERR_INVALID_ARG_TYPE` |
+| `node:20-slim` | vulnerable, but the tag floats and can change without notice |
+
+So `node:18-slim` today would build a challenge that cannot be solved, with no
+error message anywhere. `Dockerfile` pins `18.1.0` deliberately.
+
+Dependencies are pinned the same way: `npm ci` with a committed
+`package-lock.json`. `express` is declared as `^4.18.2`, so `npm install` would
+resolve a different tree on every build.
+
+## Three things the deployment must not get wrong
+
+### 1. The flag must never exist on disk or in the environment
+
+The file sink reads any path, so a flag in a file is a one-request solve, and a
+flag in the environment is reachable at `/proc/self/environ`. The entrypoint
+therefore writes the flag to `/run/tembok/flag`, the app reads it at start and
+unlinks it, and the entrypoint `unset`s `GZCTF_FLAG` and `TEMBOK_KUNCI` before
+starting node. After that the flag lives only in process memory. Both dead ends
+are asserted in `docs/SOLVE.md`.
+
+### 2. The vault key must not ship in the handout
+
+The app source is whitebox, so a real key committed in `src/` would be readable
+by every player. The repo holds a template; the entrypoint renders the real
+value from `TEMBOK_KUNCI` at container start. `tools/make-dist.sh` fails if a
+`HackToday26{...}`-shaped string reaches the handout.
+
+### 3. The file sink must reject non-regular files
+
+The same line that makes the challenge solvable also makes it a denial-of-service
+bug: `fs.readFileSync` on `/dev/zero` has no EOF, so it grows its buffer without
+bound, and on a pipe it blocks forever. One request did this:
+
+| Request | Before | Now |
+| --- | --- | --- |
+| `/berkas?nama=/dev/zero` | RSS climbs until the host dies | `404`, ~16 ms |
+| `/berkas?nama=/proc/self/fd/1` | blocks forever | `404`, ~15 ms |
+| `/berkas?nama=/srv/tembok/symbiote.conf` | `403` (perimeter, as designed) | unchanged |
+
+`src/server.js` rejects anything that is not a regular file, and anything over
+1 MB, before reading. The puzzle is unaffected: the vault config is an ordinary
+small file, so it passes; `/dev/zero` is not, so it does not.
+
+That guard is backed by limits, so a future hole in it cannot take the host
+down again:
+
+| Limit | Value | Why |
+| --- | --- | --- |
+| `mem_limit` / `memswap_limit` | `192m` | a runaway allocation dies inside the container; no swap means it cannot drag the host I/O down with it |
+| `pids_limit` | `96` | fork bombs |
+| `cpus` | `1.0` | one busy loop cannot starve the host |
+| `logging` | `10m` × `3` | an unbounded json-file log eventually fills the disk, which takes down everything else on the host |
+
+### The supervisor, and why it exists
+
+A hung process is not a dead process. Docker's healthcheck marks it `unhealthy`
+and **Docker does not restart a container for that** — which is how the panel
+once stayed hung for nine hours with a status of `Up`.
+
+So the entrypoint runs node as a child and probes it every 30 s. On failure it
+sends `SIGTERM`, waits 5 s, then `SIGKILL`, so the container exits and
+`restart: unless-stopped` raises it again. `SIGTERM` alone is not enough and
+that was measured: a stopped process does not run its signal handler, so `TERM`
+stays pending and the process survives — and leaving the supervise loop at that
+point makes `wait` block forever, so the container never restarts at all.
+
+Regression test for it: freeze the app and confirm it comes back on its own.
+
+```bash
+pid=$(docker compose exec -T tembok sh -c \
+  'for p in /proc/[0-9]*; do case "$(tr "\0" " " < $p/cmdline)" in *server.js*) echo ${p#/proc/}; break;; esac; done')
+docker compose exec -T tembok sh -c "kill -STOP $pid"
+# ~35 s later the container should have restarted and be serving again
+```
+
+`kill` is not an executable in this image — use the shell builtin, as above.
+
+### Test more than the first start
+
+An earlier version of the entrypoint deleted its own config template after
+rendering it. The **first** start worked perfectly and every restart after it
+died with exit code 2 — the container then sat in a crash loop, so nothing
+looked wrong until something restarted it. The defect only surfaces on the
+second start.
+
+```bash
+docker compose up -d --force-recreate && python3 solver/exploit.py --selftest
+docker compose restart               && python3 solver/exploit.py --selftest
+docker compose down && docker compose up -d && python3 solver/exploit.py --selftest
+```
+
+Keep `docker-entrypoint.sh` idempotent: it must not delete or move any file it
+needs on the next start.
+
+## Facts for the platform team
+
+One stateless container. No volumes, no database, no external services, no
+registry access at runtime.
+
+| | |
+| --- | --- |
+| Container port | `3000` |
+| Time to serving | **~280 ms** |
+| Memory | **~20 MiB** (limit 192 MiB) |
+| State | none — the image plus two environment variables, nothing else |
+
+**Open the published port on the host firewall.** A default-deny host will run
+the container happily and silently drop every request to it — which looks
+exactly like the challenge being broken.
+
+The container is *meant* to be compromised, so it runs `read_only`, with
+`cap_drop: ALL` and `no-new-privileges`. Keep all three.
+
+`read_only` is why `/srv/tembok` is a tmpfs and why `catatan.conf` lives in the
+image at `/opt/tembok/catatan.conf` instead of `/srv/tembok/`: a tmpfs over
+`/srv/tembok` shadows whatever the image baked there, so the entrypoint seeds it
+again on every start.
+
+## Provenance
+
+The idea is adapted from **simplewaf** (corCTF 2022, by Strellic): the same
+family of bug, where a filter and a consumer read the same value differently.
+The target, the blocked keyword, the parameter names, the vault stage, the panel
+and the decoy routes are all rewritten, so the original payload does not apply
+here.

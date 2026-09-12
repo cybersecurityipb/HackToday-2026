@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Tembok Api &mdash; Oscorp perimeter firewall control panel. Appliance status, active rule set, restricted configuration store and operator vault for Edge Appliance A.">
+<title>Tembok Api &middot; Perimeter Control | Oscorp</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" type="image/svg+xml" href="/logo.svg">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<header class="masthead">
+    <div class="utility">
+        <div class="wrap utility__inner">
+            <div class="utility__group">
+                <span>Oscorp Intranet &middot; Perimeter Segment</span>
+                <span class="utility__group--optional">Node NYC-01 &middot; Edge Appliance A</span>
+            </div>
+            <div class="utility__group">
+                <span class="utility__status"><span class="dot" aria-hidden="true"></span>Filter active</span>
+                <span class="utility__group--optional"><time datetime="2026-09-12T04:10:00Z">12 Sep 2026 &middot; 04:10 UTC</time></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="wrap masthead__inner">
+        <a class="brand" href="/">
+            <img class="brand__mark" src="/logo.svg" width="40" height="40" alt="">
+            <span class="brand__text">
+                <span class="brand__name">OSCORP</span>
+                <span class="brand__sub">Tembok Api &middot; Perimeter Control</span>
+            </span>
+        </a>
+        <div class="masthead__meta">
+            <span class="badge-tier">Restricted system</span>
+        </div>
+    </div>
+
+    <nav class="nav" aria-label="Panel sections">
+        <div class="wrap">
+            <ul class="nav__list">
+                <li class="nav__item"><a class="nav__link" href="#perimeter">Perimeter</a></li>
+                <li class="nav__item"><a class="nav__link" href="#aturan">Rule set</a></li>
+                <li class="nav__item"><a class="nav__link" href="#berkas">File access</a></li>
+                <li class="nav__item"><a class="nav__link" href="#vault">Vault</a></li>
+                <li class="nav__item"><a class="nav__link" href="#notis">Notices</a></li>
+            </ul>
+        </div>
+    </nav>
+</header>
+
+<main id="main" tabindex="-1">
+
+    <section class="page-head" id="perimeter">
+        <div class="wrap page-head__inner">
+            <p class="crumbs">Oscorp Intranet <span class="crumbs__sep">/</span> Perimeter <span class="crumbs__sep">/</span> Edge Appliance A</p>
+            <h1 class="page-head__title">Perimeter Control</h1>
+            <p class="lede">Tembok Api is the perimeter filter for Oscorp&rsquo;s internal network. The appliance inspects ingress and egress on Edge Appliance A, applies the signed rule set below, and holds the edge configuration behind operator access.</p>
+        </div>
+    </section>
+
+    <section class="stats" aria-labelledby="status-heading">
+        <h2 class="visually-hidden" id="status-heading">Edge appliance status</h2>
+        <div class="wrap stats__inner">
+            <div class="stat">
+                <p class="stat__value">412d 06h</p>
+                <p class="stat__label">Continuous uptime, Edge Appliance A</p>
+            </div>
+            <div class="stat">
+                <p class="stat__value">1,284</p>
+                <p class="stat__label">Connection states held in the filter</p>
+            </div>
+            <div class="stat">
+                <p class="stat__value">38,412</p>
+                <p class="stat__label">Requests denied in the last 24 hours</p>
+            </div>
+            <div class="stat">
+                <p class="stat__value">Inline</p>
+                <p class="stat__label">Deployment mode, all internal egress</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="aturan">
+        <div class="wrap">
+            <div class="section__head">
+                <div>
+                    <p class="eyebrow">Rule set</p>
+                    <h2 class="section__title">Active firewall rules</h2>
+                    <p class="section__desc">Rules are matched from the top down and the first match wins. Hit counts cover the trailing 24 hours and are sampled every five minutes.</p>
+                </div>
+                <p class="section__meta">r2026.09.4 &middot; signed 11 Sep 2026</p>
+            </div>
+
+            <div class="table-scroll">
+                <table class="data">
+                    <caption>Six rules as applied to Edge Appliance A, sampled 12 Sep 2026 at 04:10 UTC. Rate-limited matches are counted once per source address.</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Rule</th>
+                            <th scope="col">Source pattern</th>
+                            <th scope="col">Action</th>
+                            <th scope="col">Hits (24h)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <th scope="row">tolak-ssh-luar</th>
+                            <td class="mono">*:22</td>
+                            <td><span class="act act--deny">DENY</span></td>
+                            <td class="numeric">12,904</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">izinkan-intranet</th>
+                            <td class="mono">10.0.0.0/8</td>
+                            <td><span class="act act--allow">ALLOW</span></td>
+                            <td class="numeric">842,006</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">tolak-panel-operator</th>
+                            <td class="mono">*</td>
+                            <td><span class="act act--deny">DENY</span></td>
+                            <td class="numeric">15,736</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">batas-laju-konfig</th>
+                            <td class="mono">10.20.0.0/16</td>
+                            <td><span class="act act--limit">LIMIT</span></td>
+                            <td class="numeric">76,441</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">izinkan-pemantauan</th>
+                            <td class="mono">10.30.4.0/24</td>
+                            <td><span class="act act--allow">ALLOW</span></td>
+                            <td class="numeric">1,318</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">tolak-berkas-terbatas</th>
+                            <td class="mono">*</td>
+                            <td><span class="act act--deny">DENY</span></td>
+                            <td class="numeric">9,772</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="berkas">
+        <div class="wrap">
+            <div class="section__head">
+                <div>
+                    <p class="eyebrow">File access</p>
+                    <h2 class="section__title">Restricted configuration store</h2>
+                    <p class="section__desc">Read-only copies of the edge configuration, refreshed nightly. Entries marked readable may be opened by any authenticated operator; sealed and denied entries are held by Platform Engineering.</p>
+                </div>
+                <p class="section__meta">5 entries &middot; index refreshed 12 Sep 2026</p>
+            </div>
+
+            <div class="split">
+                <div class="panel">
+                    <div class="panel__head">
+                        <h3 class="panel__title">Store index</h3>
+                        <span class="panel__meta">Read-only</span>
+                    </div>
+                    <div class="panel__body">
+                        <ul class="files">
+                            <li class="files__row">
+                                <span class="files__file">
+                                    <span class="files__name">catatan.conf</span>
+                                    <span class="files__path">/srv/tembok</span>
+                                </span>
+                                <span class="files__state">Readable</span>
+                            </li>
+                            <li class="files__row">
+                                <span class="files__file">
+                                    <span class="files__name">aturan-2026-08.conf.bak</span>
+                                    <span class="files__path">/var/backups/tembok</span>
+                                </span>
+                                <span class="files__state files__state--denied">Access denied</span>
+                            </li>
+                            <li class="files__row">
+                                <span class="files__file">
+                                    <span class="files__name">symbiote.conf</span>
+                                    <span class="files__path">/srv/tembok</span>
+                                </span>
+                                <span class="files__state files__state--denied">Access denied</span>
+                            </li>
+                            <li class="files__row">
+                                <span class="files__file">
+                                    <span class="files__name">rotasi-kunci.log</span>
+                                    <span class="files__path">/var/log/tembok</span>
+                                </span>
+                                <span class="files__state files__state--sealed">Sealed</span>
+                            </li>
+                            <li class="files__row">
+                                <span class="files__file">
+                                    <span class="files__name">sertifikat-gateway.crt</span>
+                                    <span class="files__path">/etc/tembok/tls</span>
+                                </span>
+                                <span class="files__state files__state--sealed">Sealed</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel__head">
+                        <h3 class="panel__title">File viewer</h3>
+                        <span class="panel__meta">GET /berkas</span>
+                    </div>
+                    <div class="panel__body">
+                        <form action="/berkas" method="get">
+                            <div class="field">
+                                <label class="field__label" for="nama">Configuration file</label>
+                                <input class="input" type="text" id="nama" name="nama" placeholder="catatan.conf" autocomplete="off" autocapitalize="off" spellcheck="false">
+                                <p class="field__hint">Leave the field empty to open the operator notes. Copies are read-only and are re-rendered at service start.</p>
+                            </div>
+                            <div class="form-actions">
+                                <button class="btn btn--primary" type="submit">Open file</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="vault">
+        <div class="wrap">
+            <div class="section__head">
+                <div>
+                    <p class="eyebrow">Operator vault</p>
+                    <h2 class="section__title">Vault access</h2>
+                    <p class="section__desc">The vault holds the signing material for the edge rule set. Access is issued per operator and is logged against the requesting workstation.</p>
+                </div>
+                <p class="section__meta">Sealed 11 Sep 2026 &middot; 22:41 UTC</p>
+            </div>
+
+            <div class="split">
+                <div class="panel">
+                    <div class="panel__head">
+                        <h3 class="panel__title">Unseal vault</h3>
+                        <span class="panel__meta">POST /vault</span>
+                    </div>
+                    <div class="panel__body">
+                        <form action="/vault" method="post">
+                            <div class="field">
+                                <label class="field__label" for="kunci">Operator key</label>
+                                <input class="input" type="password" id="kunci" name="kunci" autocomplete="off" spellcheck="false">
+                                <p class="field__hint">Keys are issued per operator by Platform Engineering and are not copied into tickets.</p>
+                            </div>
+                            <div class="form-actions">
+                                <button class="btn btn--primary" type="submit">Unseal vault</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel__head">
+                        <h3 class="panel__title">Seal status</h3>
+                    </div>
+                    <div class="panel__body">
+                        <dl class="rows">
+                            <div class="rows__row">
+                                <dt class="rows__key">Vault owner</dt>
+                                <dd class="rows__val">Platform Engineering</dd>
+                            </div>
+                            <div class="rows__row">
+                                <dt class="rows__key">Last rotation</dt>
+                                <dd class="rows__val">30 Aug 2026</dd>
+                            </div>
+                            <div class="rows__row">
+                                <dt class="rows__key">Rotation interval</dt>
+                                <dd class="rows__val">Quarterly</dd>
+                            </div>
+                            <div class="rows__row">
+                                <dt class="rows__key">Operators enrolled</dt>
+                                <dd class="rows__val rows__val--ok">6</dd>
+                            </div>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="notis">
+        <div class="wrap">
+            <div class="section__head">
+                <div>
+                    <p class="eyebrow">Operator notices</p>
+                    <h2 class="section__title">Standing notices</h2>
+                </div>
+                <p class="section__meta">Posted by Platform Engineering</p>
+            </div>
+
+            <div class="split">
+                <div class="callout">
+                    <h3 class="callout__title">Maintenance window</h3>
+                    <p class="callout__body">Edge Appliance A reloads its rule set on 14 Sep 2026 between 02:00 and 03:30 UTC. Brief interruptions to internal egress are expected while the filters re-apply.</p>
+                    <ul class="callout__list">
+                        <li>Rule changes are submitted through the platform queue; direct edits to the live set are reverted at the next render.</li>
+                        <li>Configuration snapshots are taken nightly at 04:10 UTC and are retained for 90 days.</li>
+                        <li>The appliance fails closed. If the filter stops reporting, egress on the perimeter segment is held until the health check returns.</li>
+                    </ul>
+                </div>
+
+                <div class="panel">
+                    <div class="panel__head">
+                        <h3 class="panel__title">Escalation</h3>
+                    </div>
+                    <div class="panel__body">
+                        <dl class="rows">
+                            <div class="rows__row">
+                                <dt class="rows__key">Platform Engineering</dt>
+                                <dd class="rows__val">ext. 4412</dd>
+                            </div>
+                            <div class="rows__row">
+                                <dt class="rows__key">NOC on-call</dt>
+                                <dd class="rows__val">ext. 4400</dd>
+                            </div>
+                            <div class="rows__row">
+                                <dt class="rows__key">Operations mailbox</dt>
+                                <dd class="rows__val">noc@oscorp.internal</dd>
+                            </div>
+                            <div class="rows__row">
+                                <dt class="rows__key">Response target</dt>
+                                <dd class="rows__val rows__val--warn">4 hours</dd>
+                            </div>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<footer class="footer">
+    <div class="wrap">
+        <div class="footer__grid">
+            <div>
+                <div class="footer__brand">
+                    <img class="brand__mark" src="/logo.svg" width="32" height="32" alt="">
+                    <span class="footer__name">OSCORP</span>
+                </div>
+                <p class="footer__blurb">Tembok Api is the perimeter filter for Oscorp&rsquo;s internal network. The control panel is available to authenticated operators on the perimeter segment only.</p>
+            </div>
+
+            <div>
+                <h2 class="footer__heading">Panel</h2>
+                <ul class="footer__list">
+                    <li><a href="#perimeter">Perimeter</a></li>
+                    <li><a href="#aturan">Rule set</a></li>
+                    <li><a href="#berkas">File access</a></li>
+                    <li><a href="#vault">Vault</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h2 class="footer__heading">Headquarters</h2>
+                <ul class="footer__list">
+                    <li>
+                        <address>
+                            Oscorp Tower<br>
+                            1 Oscorp Plaza<br>
+                            New York, NY 10017-2088<br>
+                            United States
+                        </address>
+                    </li>
+                    <li><span class="footer__num">Switchboard +1 212 555 0100</span></li>
+                    <li><span class="footer__num">Mon&ndash;Fri, 08:00&ndash;19:00 ET</span></li>
+                </ul>
+            </div>
+
+            <div>
+                <h2 class="footer__heading">Perimeter Desk</h2>
+                <ul class="footer__list">
+                    <li><span class="muted">Operated by Platform Engineering</span></li>
+                    <li><span class="footer__num">Escalation ext. 4412</span></li>
+                    <li><span class="footer__num">noc@oscorp.internal</span></li>
+                    <li><span class="muted">Report a filter fault before changing the live rule set</span></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer__bottom">
+            <div class="footer__legal">
+                <span>&copy; 2026 Oscorp Industries. All rights reserved.</span>
+                <span>Unauthorised access or disclosure is prohibited.</span>
+            </div>
+            <span class="footer__build">Panel build 2026.09 &middot; Firewall release r2026.09.4</span>
+        </div>
+    </div>
+</footer>
+</body>
+</html>

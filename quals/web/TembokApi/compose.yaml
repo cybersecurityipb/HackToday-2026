@@ -1,0 +1,85 @@
+# ---------------------------------------------------------------------------
+# OSCORP — Tembok Api
+#
+#   docker compose up -d --build
+#   panel di http://localhost:18301
+#
+# GZCTF menyuntikkan flag per tim lewat GZCTF_FLAG. Nilai bawaan di bawah hanya
+# placeholder supaya soal bisa dijalankan lokal tanpa konfigurasi apa pun.
+#
+# Container_name sengaja tidak dipasang: platform menjalankan satu instance per
+# tim, dan nama tetap akan bentrok begitu dua instance mendarat di host yang
+# sama.
+# ---------------------------------------------------------------------------
+services:
+  tembok:
+    build:
+      context: .
+      args:
+        # Diisi tools/deploy.sh dengan sha256 src/server.js. Tanpa deklarasi
+        # ini compose membangun tanpa argumen, penanda di image tetap "dev",
+        # dan gerbang verifikasi di tools/deploy.sh menolak hasilnya.
+        TEMBOK_BUILD: "${TEMBOK_BUILD:-dev}"
+    image: oscorp/tembok-api:latest
+    environment:
+      GZCTF_FLAG: "${GZCTF_FLAG:-HackToday26{local_dynamic_flag}}"
+      TEMBOK_KUNCI: "${TEMBOK_KUNCI:-T3MB0K-4P1-48c6fe29}"
+    ports:
+      - "${TEMBOK_PORT:-18301}:3000"
+    init: true
+    restart: unless-stopped
+
+    # Panel ini memang dirancang untuk ditembus, jadi filesystem-nya read-only
+    # dan seluruh capability dibuang. Satu-satunya penulisan yang diperlukan
+    # terjadi saat start — menyusun konfigurasi vault dari template — dan itu
+    # dilayani tmpfs.
+    #
+    # Konsekuensinya harus disadari: /srv/tembok kosong setiap kali container
+    # lahir, sehingga catatan.conf disemai ulang oleh docker-entrypoint.sh dari
+    # salinan di image. Berkas itu TIDAK boleh di-bake ke /srv/tembok, karena
+    # tmpfs akan menutupinya.
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m,mode=1777
+      - /srv/tembok:size=1m,mode=0755
+      - /run/tembok:size=1m,mode=0755
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+    # Batas sumber daya. Ini bukan hiasan. Endpoint panel bisa diminta membaca
+    # berkas apa pun, termasuk device yang tidak pernah habis seperti
+    # /dev/zero, dan tanpa batas ini satu permintaan pernah menghabiskan RAM
+    # host sampai seluruh layanan di mesin itu beku.
+    #
+    # Penjaga di src/server.js yang menolak permintaan seperti itu. Batas di
+    # sini adalah jaring keduanya: kalau penjaga itu tertembus, yang mati hanya
+    # container ini, lalu restart: unless-stopped mengangkatnya kembali.
+    #
+    # memswap_limit disamakan dengan mem_limit supaya proses tidak bisa
+    # melarikan diri ke swap; melarikan diri ke swap akan menyeret I/O host dan
+    # membuat kegagalannya menyebar ke seluruh mesin.
+    pids_limit: 96
+    mem_limit: 192m
+    memswap_limit: 192m
+    cpus: 1.0
+
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "require('http').get('http://127.0.0.1:3000/',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+    # Driver json-file tanpa batas menumbuhkan berkas tanpa henti sampai disk
+    # penuh. Aplikasinya hampir tidak menulis log, jadi batas ini gratis.
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
