@@ -20,7 +20,8 @@ services:
     build:
       context: .
       args:
-        # Diisi tools/deploy.sh dengan sha256 src/server.js. Tanpa deklarasi
+        # Diisi tools/deploy.sh dengan sidik jari seluruh isi src/. Tanpa
+        # deklarasi
         # ini compose membangun tanpa argumen, penanda di image tetap "dev",
         # dan gerbang verifikasi di tools/deploy.sh menolak hasilnya.
         TEMBOK_BUILD: "${TEMBOK_BUILD:-dev}"

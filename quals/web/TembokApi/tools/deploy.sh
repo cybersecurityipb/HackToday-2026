@@ -31,7 +31,10 @@ REMOTE_DIR=/opt/tembok
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO"
 
-MARK="$(sha256sum src/server.js | cut -d' ' -f1)"
+# Penanda mencakup SELURUH isi src/, bukan hanya server.js. Perubahan pada panel
+# statis tidak menyentuh server.js sama sekali, dan gerbang yang hanya melihat
+# satu berkas akan meloloskan image lama untuk perubahan seperti itu.
+MARK="$(tar -cf - --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner src | sha256sum | cut -d' ' -f1)"
 
 if ! ssh "$HOST" "test -f $REMOTE_DIR/.env"; then
     cat >&2 <<EOF
@@ -60,7 +63,7 @@ if [ "$terpasang" != "$MARK" ]; then
     echo "    di container : $terpasang" >&2
     exit 1
 fi
-echo "[+] container memuat src/server.js versi $MARK"
+echo "[+] container memuat src/ versi $MARK"
 
 echo "[*] status"
 ssh "$HOST" "cd $REMOTE_DIR && docker compose ps"

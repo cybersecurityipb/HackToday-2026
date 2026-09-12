@@ -123,10 +123,11 @@ python3 solver/exploit.py --host 127.0.0.1 --port 18301 --selftest
 On a real host, `tools/bootstrap-host.sh` installs docker, opens the firewall,
 writes `/opt/tembok/.env`, deploys, and runs the self-test from inside the host.
 `tools/deploy.sh` ships the sources, builds there, and **refuses to report
-success unless the running container carries the sha256 of the local
-`src/server.js`** as `TEMBOK_BUILD`. That gate exists because a silent failure
-here already cost a host: the DoS guard was in the source but had never reached
-the container.
+success unless the running container carries a fingerprint of everything under
+`src/`** as `TEMBOK_BUILD` — a hash of the whole tree rather than of
+`server.js` alone, because otherwise an edit to the static panel would slip
+past the gate. That gate exists because a silent failure here already cost a
+host: the DoS guard was in the source but had never reached the container.
 
 ## Version pinning — read this before touching the base image
 

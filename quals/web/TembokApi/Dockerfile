@@ -16,7 +16,8 @@
 # ===========================================================================
 FROM node:18.1.0-bullseye-slim
 
-# Penanda build, diisi tools/deploy.sh dengan sha256 src/server.js. Skrip itu
+# Penanda build, diisi tools/deploy.sh dengan sidik jari seluruh isi src/.
+# Skrip itu
 # membandingkannya dengan working tree untuk membuktikan container yang
 # berjalan benar-benar memuat kode yang baru saja dibangun, bukan image lama
 # yang tertinggal ketika satu langkah deploy gagal diam-diam.
