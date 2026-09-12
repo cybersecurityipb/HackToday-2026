@@ -135,6 +135,28 @@ not need to rebuild the image just to change the flag (but `--build` is cheap).
 
 ---
 
+### Deploying on GZCTF (dynamic container)
+
+The event platform is GZCTF, which runs one container per team and injects the
+per-team flag as the `GZCTF_FLAG` environment variable.
+[`challenge/docker-entrypoint.sh`](challenge/docker-entrypoint.sh) writes that
+value to `/flag` on start, so the intended `cat /flag` RCE reads the team's real
+flag.
+
+```bash
+# build and push to a registry GZCTF can pull from
+docker build -t <registry>/semalam:latest quals/web/Semalam/challenge
+docker push <registry>/semalam:latest
+```
+
+In the challenge admin form set **Container Image** to that reference and
+**Service Port** to **8000** (gunicorn's port). Configure the flag as a dynamic
+template (e.g. `HackToday26{[GUID]}`) under *Edit Flags*; GZCTF fills
+`GZCTF_FLAG` from it. Locally, `docker compose up` still works — it bind-mounts
+`flag.txt` at `/flag` and leaves `GZCTF_FLAG` unset.
+
+---
+
 ## 6. Progressive hints
 
 Release these one at a time. Each is deliberately partial.

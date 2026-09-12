@@ -7,6 +7,8 @@ services:
     environment:
       FLAG_PATH: /flag
       DB_PATH: /data/semalam.db
+      # On GZCTF the platform injects GZCTF_FLAG and the entrypoint writes it to
+      # /flag; locally we bind-mount flag.txt at /flag (see volumes below).
       # Agentic-traffic firewall: monitor (detect + notify) | block | off
       AGENTIC_FIREWALL_MODE: monitor
       AGENTIC_ALERT_LOG: /data/agentic_alerts.jsonl
