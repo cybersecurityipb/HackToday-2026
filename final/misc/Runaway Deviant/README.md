@@ -1,9 +1,8 @@
 # Runaway Deviant 
-category: misc
-author: nuby
-note: .py nya nc hehe 
-
-disclaimer: the theme of this chall is fully inspired by 'Detroit: Become Human'
+- category: misc
+- author: nuby
+- note: .py nya nc hehe
+- disclaimer: the theme of this chall is fully inspired by 'Detroit: Become Human'
 
 ## Desc:
 Cyber Synthetic Intelligence, known as C.S.I., has confirmed that one of its domestic androids, an AX500 model named Ezo, walked out of a home in Marina District and has not been recovered.
