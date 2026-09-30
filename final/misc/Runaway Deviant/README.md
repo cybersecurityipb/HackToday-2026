@@ -7,7 +7,7 @@
 ## Desc:
 Cyber Synthetic Intelligence, known as C.S.I., has confirmed that one of its domestic androids, an AX500 model named Ezo, walked out of a home in Marina District and has not been recovered.
 
-Online, the case is drawing attention, especially in a CSI Android unofficial fanpage on Mastodon platform under the hashtag #MissingAX500EZO.
+The story is also spreading on social media. An unofficial C.S.I. Android fan page on Mastodon regularly discusses the company's units under the hashtag #CSIAndroid, and its followers are now trading comments and theories about the missing android.
 
 C.S.I. says it expects to recover the unit shortly. Sightings can be reported to its Recovery Division.
 
