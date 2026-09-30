@@ -1,0 +1,28 @@
+name: onetod
+
+services:
+  onet:
+    build:
+      context: ./src
+    image: onetod:1.0
+    container_name: onetod
+
+    ports:
+      - "9999:9999"
+
+    environment:
+      FLAG: "HackToday26{0n3t_2_b3l0k4n_4uto_m4tch}"
+      PORT: "9999"
+
+    restart: unless-stopped
+
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 256M

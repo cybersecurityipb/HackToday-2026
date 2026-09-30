@@ -1,0 +1,79 @@
+name: "Onetod"
+category: "Misc"
+value: 300
+type: standard
+state: visible
+version: "1.0"
+
+description: |
+  Ingat game Onet? Cocokkan dua ubin yang sama, hilangkan, sampai papan bersih.
+
+  Kami menaruhnya di balik sebuah layanan jaringan. Setiap koneksi memberi kamu
+  beberapa papan Onet dan jam yang berdetak. Dua ubin bisa dihilangkan jika
+  keduanya sama DAN dapat dihubungkan sebuah garis dengan maksimal 2 belokan
+  yang hanya melewati sel kosong (jalur boleh keluar satu langkah dari tepi
+  papan). Bereskan semua papan sebelum waktu habis untuk mendapatkan flag.
+
+  Tenang — kalau papan buntu, ia akan diacak sendiri, persis seperti tombol
+  "shuffle" di game aslinya. Yang jelas: jari manusia terlalu lambat.
+
+      nc <host> 9999
+
+connection_info: "nc <host> 9999"
+
+topics:
+  - "Scripting"
+  - "Algorithms"
+  - "Misc"
+
+tags:
+  - misc
+  - medium
+  - scripting
+  - games
+
+hints:
+  - content: "Ini bukan soal main cepat pakai tangan. Tulis klien yang membaca papan dan mengirim gerakan otomatis."
+    cost: 0
+  - content: "Aturan 'maksimal 2 belokan' = maksimal 3 ruas garis lurus. Modelkan sebagai BFS berstatus (posisi, arah, jumlah belokan) melewati sel kosong, dengan satu lapis border kosong di sekeliling papan."
+    cost: 50
+
+# ---------------------------------------------------------------------------
+# ORGANISER ONLY
+# ---------------------------------------------------------------------------
+solution: |
+  KONSEP
+    Layanan TCP di port 9999 mengirim NUM_BOARDS papan Onet (default 3) dengan
+    ukuran 8x12. Pemain harus mengosongkan semuanya dalam TIME_LIMIT detik
+    (default 30). Batas waktu membuat solusi manual mustahil -> wajib scripting.
+
+  PROTOKOL (baris per baris, teks biasa)
+    Server -> "BOARD <H> <W>" lalu H baris, tiap baris W karakter.
+              '.' = kosong, karakter lain = jenis ubin.
+    Pemain -> "r1 c1 r2 c2"  (indeks 0, baris & kolom pada area main).
+    Server -> "OK <sisa>"    jika pasangan valid dan dihapus,
+              "NO <alasan>"  jika tidak valid,
+              "SHUFFLE" + "BOARD ..." jika papan buntu (diacak ulang),
+              "SELESAI! Flag: ..." setelah semua papan bersih.
+
+  ATURAN KONEKSI (inti soal)
+    Dua ubin terhubung bila ada jalur berbelok <=2 kali (<=3 ruas lurus) hanya
+    melewati sel kosong. Tambahkan border kosong 1 sel agar jalur bisa memutar
+    di luar tepi papan. Implementasi paling bersih: BFS pada state
+    (sel, arah, belokan) dengan belokan dibatasi 2.
+
+  SOLVER REFERENSI
+    solution/solver.py -- greedy: cari pasangan terhubung mana pun, kirim,
+    ulangi. Karena server meng-shuffle saat buntu, greedy selalu selesai.
+        python solution/solver.py <host> 9999
+
+  FLAG
+    HackToday26{0n3t_2_b3l0k4n_4uto_m4tch}
+
+  MENJALANKAN
+    docker compose up --build -d      ->  layanan di :9999
+    (atau langsung: FLAG=... python src/server.py)
+
+  MENYETEL KESULITAN
+    Lebih sulit: naikkan NUM_BOARDS, perbesar H/W, atau kecilkan TIME_LIMIT.
+    Lebih mudah: sebaliknya.
