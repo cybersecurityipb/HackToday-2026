@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NIGHT SHIFT — Building Operations System</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="login-wrap">
+    <div class="login-box">
+      <div class="title">NIGHT SHIFT</div>
+      <div class="subtitle">BUILDING OPERATIONS SYSTEM</div>
+      <div class="notice">Authorized personnel only.</div>
+      <form id="loginForm">
+        <div class="field">
+          <label>OPERATOR ID</label>
+          <input type="text" id="username" autocomplete="username" />
+        </div>
+        <div class="field">
+          <label>ACCESS CODE</label>
+          <input type="password" id="password" autocomplete="current-password" />
+        </div>
+        <button class="primary" type="submit">AUTHENTICATE</button>
+        <div class="error-msg" id="errorMsg"></div>
+      </form>
+    </div>
+  </div>
+  <script src="js/login.js"></script>
+</body>
+</html>

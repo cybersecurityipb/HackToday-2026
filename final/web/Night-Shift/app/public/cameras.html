@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Cameras — NIGHT SHIFT</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <span class="name">NIGHT SHIFT</span>
+      <span class="subtitle">BUILDING OPERATIONS SYSTEM</span>
+    </div>
+    <div class="nav">
+      <a href="control.html" class="">CONTROL ROOM</a>
+      <a href="cameras.html" class="active">CAMERAS</a>
+      <a href="access.html" class="">ACCESS</a>
+      <a href="logs.html" class="">SYSTEM LOGS</a>
+      <a href="#" id="logoutBtn">LOGOUT</a>
+    </div>
+    <div class="statusbar">
+      <span><span class="dot"></span>NETWORK: NOMINAL</span>
+      <span>BUILDING: A</span>
+      <span id="sysTime">--:--:--</span>
+    </div>
+  </div>
+  <main>
+    <div class="panel">
+      <h2>CCTV WALL</h2>
+      <div class="cam-grid" id="camGrid"></div>
+      <div class="hint">Live feeds are streamed over the operations WebSocket channel.</div>
+    </div>
+  </main>
+
+  <div class="term-overlay" id="termOverlay">
+    <div class="term-box">
+      <div class="term-head">
+        <span id="termTitle">MAINTENANCE TERMINAL</span>
+        <span class="close" id="termClose">CLOSE ✕</span>
+      </div>
+      <div class="term-body" id="termBody"></div>
+      <div class="term-input-row">
+        <span>&gt;</span>
+        <input type="text" id="termInput" placeholder="status | diagnostics | restart | logs" autocomplete="off" />
+      </div>
+    </div>
+  </div>
+
+  <script src="js/common.js"></script>
+  <script src="js/cameras.js"></script>
+</body>
+</html>

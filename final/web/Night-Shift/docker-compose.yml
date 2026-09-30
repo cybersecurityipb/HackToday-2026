@@ -1,0 +1,8 @@
+services:
+  app:
+    build: ./app
+    environment:
+      - FLAG=${FLAG:-HackToday26{flag_not_set}}
+    ports:
+      - "8080:8080"
+    restart: unless-stopped

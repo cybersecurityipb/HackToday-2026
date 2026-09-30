@@ -1,0 +1,44 @@
+#!/bin/sh
+# Internal maintenance CLI stub used by telemetry/maintenance nodes.
+# Real deployments would talk to a hardware bus here; this simulates
+# canned diagnostic responses for the CTF environment.
+
+node=""
+action=""
+
+while [ "$1" != "" ]; do
+  case "$1" in
+    --node)
+      shift
+      node="$1"
+      ;;
+    --action)
+      shift
+      action="$1"
+      ;;
+  esac
+  shift
+done
+
+case "$action" in
+  status)
+    echo "NODE $node STATUS: DEGRADED"
+    echo "LAST HEARTBEAT: timeout"
+    ;;
+  diagnostics)
+    echo "Running diagnostics on $node..."
+    echo "Sensors: OK"
+    echo "Actuators: WARN"
+    echo "Bus link: DEGRADED"
+    ;;
+  restart)
+    echo "Restart signal queued for $node (read-only simulation, no effect)"
+    ;;
+  logs)
+    echo "$(date '+%H:%M:%S') $node heartbeat missed x3"
+    echo "$(date '+%H:%M:%S') $node bus link degraded"
+    ;;
+  *)
+    echo "Unknown action: $action"
+    ;;
+esac
