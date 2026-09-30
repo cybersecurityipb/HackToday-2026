@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Dasbor &middot; FinalTod{% endblock %}
+
+{% block content %}
+<h1>Selamat datang kembali, {{ user['username'] }}</h1>
+<p class="muted">{{ user['department'] or 'Belum ditetapkan' }} &middot; masuk melalui SSO</p>
+
+<div class="grid">
+  <section class="card span-2">
+    <h2>Catatan saya</h2>
+    {% if notes %}
+      <ul class="note-list">
+        {% for note in notes %}
+        <li>
+          <a class="note-link" href="{{ url_for('view_note', note_id=note['id']) }}">
+            {{ note['title'] }}
+          </a>
+          <span class="meta">
+            #{{ note['id'] }} &middot; {{ note['visibility'] }} &middot; {{ note['created_at'] }}
+          </span>
+        </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">Anda belum menulis apa pun.</p>
+    {% endif %}
+  </section>
+
+  <aside class="card">
+    <h2>Pengumuman perusahaan</h2>
+    <ul class="announce">
+      <li>Migrasi datacenter Q3 sedang berlangsung hingga akhir bulan.</li>
+      <li>Pembaca kartu akses di lantai 3 sudah aktif kembali.</li>
+      <li>Rotasi kata sandi jatuh tempo akhir bulan ini.</li>
+    </ul>
+  </aside>
+</div>
+{% endblock %}

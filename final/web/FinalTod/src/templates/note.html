@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ note['title'] }} &middot; FinalTod{% endblock %}
+
+{% block content %}
+<p class="crumbs"><a href="{{ url_for('dashboard') }}">Dasbor</a> / catatan #{{ note['id'] }}</p>
+
+<article class="card note-card">
+  <header class="note-head">
+    <h1>{{ note['title'] }}</h1>
+    <div class="meta">
+      catatan #{{ note['id'] }} &middot; akses <code>{{ note['visibility'] }}</code>
+      &middot; ditulis oleh <strong>{{ owner['username'] }}</strong>
+      {% if owner['department'] %}({{ owner['department'] }}){% endif %}
+      &middot; {{ note['created_at'] }}
+    </div>
+  </header>
+
+  {% if not is_owner %}
+  <div class="alert alert-warn">
+    Anda sedang membaca catatan milik akun lain.
+  </div>
+  {% endif %}
+
+  <pre class="note-body">{{ note['body'] }}</pre>
+</article>
+{% endblock %}

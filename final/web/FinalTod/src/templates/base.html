@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}FinalTod{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('index') }}">
+      <span class="logo">F</span>
+      <span class="brand-text">FinalTod<em>catatan internal</em></span>
+    </a>
+
+    {% if user %}
+    <nav class="nav">
+      <a href="{{ url_for('dashboard') }}">Dasbor</a>
+      <a href="{{ url_for('search') }}">Cari</a>
+      <a href="{{ url_for('export') }}">Laporan</a>
+      <a href="{{ url_for('admin') }}">Admin</a>
+    </nav>
+    <div class="who">
+      <span class="pill">{{ user['username'] }}</span>
+      <span class="pill pill-muted">{{ user['role'] }}</span>
+      <form method="post" action="{{ url_for('logout') }}">
+        <button type="submit" class="linkish">Keluar</button>
+      </form>
+    </div>
+    {% endif %}
+  </header>
+
+  <main class="shell">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="foot">
+    FinalTod v2.4.1 &middot; hanya untuk penggunaan internal &middot; semua aktivitas dicatat
+  </footer>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

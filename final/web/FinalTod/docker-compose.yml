@@ -1,0 +1,61 @@
+# FinalTod -- CTF challenge (Web / Easy, with deliberate rabbit holes).
+#
+#   docker compose up --build -d      ->  http://localhost:8080
+#   docker compose logs -f web        ->  access log (useful during the event)
+#   docker compose down -v            ->  tear down
+#
+# The SQLite database lives on a tmpfs, so every `up` starts from a fresh,
+# freshly-seeded note locker. The flag is baked into the seed from $FLAG.
+
+name: finaltod
+
+services:
+  web:
+    build:
+      context: ./src
+    image: finaltod:1.0
+    container_name: finaltod
+
+    ports:
+      - "8080:8080"
+
+    environment:
+      # Change this per event. Keep the HackToday26{...} format.
+      FLAG: "HackToday26{h0l3_0f_r4bb1t5_1d0r_w1n5}"
+
+      # Session-token signing key. 64 hex chars => not wordlist-crackable,
+      # which is what keeps DECOY 2 (JWT forgery) a dead end.
+      JWT_SECRET: "9f2c1a7d4b8e3506ac1f7d9b2e4c6a8f0d3b5e7192c4a6f81b7d9e3506ac1f7"
+
+      # Flask cookie secret. Only used for the unused signed-session fallback.
+      SESSION_SECRET: "4b7d1e9a25c8f0361ab5d7e2934c6f8a0b1d3e5f7294a6c8b0d2e4f617293a5c"
+
+      DB_PATH: "/data/finaltod.db"
+
+    tmpfs:
+      - /data:size=16m,mode=1777
+
+    restart: unless-stopped
+
+    # A challenge box should not be a foothold into the event network.
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 256M
+
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8080/login').read()"
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

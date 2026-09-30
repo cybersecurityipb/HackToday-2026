@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Masuk &middot; FinalTod{% endblock %}
+
+{% block content %}
+<div class="login-wrap">
+  <div class="card login-card">
+    <h1>Masuk</h1>
+    <p class="muted">Gunakan akun direktori FinalTod Anda.</p>
+
+    {% if error %}
+    <div class="alert alert-error">{{ error }}</div>
+    {% endif %}
+
+    <form method="post" action="{{ url_for('login') }}">
+      <label for="username">Nama pengguna</label>
+      <input id="username" name="username" value="{{ username }}" autocomplete="username" autofocus>
+
+      <label for="password">Kata sandi</label>
+      <input id="password" name="password" type="password" autocomplete="current-password">
+
+      <button type="submit" class="btn btn-primary">Masuk</button>
+    </form>
+
+    <p class="tiny muted">
+      Kesulitan masuk? Hubungi service desk IT di ext. 4412.
+    </p>
+  </div>
+</div>
+{% endblock %}

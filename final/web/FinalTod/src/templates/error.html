@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} &middot; FinalTod{% endblock %}
+
+{% block content %}
+<div class="card error-card">
+  <p class="big">{{ code }}</p>
+  <h1>{{ message }}</h1>
+  <p class="muted">Sumber daya yang diminta tidak tersedia untuk akun ini.</p>
+  <p><a class="btn" href="{{ url_for('dashboard') }}">Kembali ke dasbor</a></p>
+</div>
+{% endblock %}

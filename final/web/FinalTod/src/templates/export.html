@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Report export &middot; FinalTod{% endblock %}
+
+{% block content %}
+<h1>Ekspor laporan</h1>
+<p class="muted">Render salah satu templat laporan bersama.</p>
+
+<form class="card searchbar" method="get" action="{{ url_for('export') }}">
+  <input name="template" value="{{ template }}" placeholder="monthly_report.html">
+  <button type="submit" class="btn btn-primary">Render</button>
+</form>
+
+{% if error %}
+<div class="alert alert-error"><strong>Kesalahan templat</strong><br>{{ error }}</div>
+{% endif %}
+
+{% if body %}
+<section class="card">
+  <h2>{{ template }}</h2>
+  <pre class="note-body">{{ body }}</pre>
+</section>
+{% endif %}
+{% endblock %}

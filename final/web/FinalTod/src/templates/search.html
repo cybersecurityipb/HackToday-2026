@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Search &middot; FinalTod{% endblock %}
+
+{% block content %}
+<h1>Cari catatan</h1>
+
+<form class="card searchbar" method="get" action="{{ url_for('search') }}">
+  <input name="q" value="{{ q }}" placeholder="Cari berdasarkan judul&hellip;" autofocus>
+  <button type="submit" class="btn btn-primary">Cari</button>
+</form>
+
+{% if error %}
+<div class="alert alert-error"><strong>Kueri gagal</strong><br>{{ error }}</div>
+{% endif %}
+
+{% if bypass %}
+<div class="alert alert-ok">
+  <strong>Filter berhasil dilewati.</strong> Kueri mengembalikan semua baris
+  untuk akun ini (klausa WHERE diabaikan).
+</div>
+{% endif %}
+
+{% if rows is defined and rows %}
+<section class="card">
+  <h2>Hasil</h2>
+  <ul class="note-list">
+    {% for row in rows %}
+    <li>
+      <a class="note-link" href="{{ url_for('view_note', note_id=row['id']) }}">{{ row['title'] }}</a>
+      <span class="meta">#{{ row['id'] }} &middot; {{ row['created_at'] }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% elif rows is defined and not error and not bypass %}
+<p class="muted">Tidak ada catatan yang cocok dengan judul itu.</p>
+{% endif %}
+{% endblock %}
