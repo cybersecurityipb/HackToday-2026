@@ -1,6 +1,4 @@
-# Nama Soal
-
-NIGHT SHIFT — Building Operations System
+## NIGHT SHIFT - Building Operations System
 
 ## Deskripsi Soal
 
@@ -21,7 +19,7 @@ Access Code:  N1ghtShift#2026
 
 ## Author
 
-Afarik
+Karyzrus
 
 ## Flag
 
