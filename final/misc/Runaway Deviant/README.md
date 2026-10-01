@@ -1,4 +1,4 @@
-# Runaway Deviant 
+# Deviant Runaway
 - category: misc
 - author: nuby
 - note: .py nya nc hehe
