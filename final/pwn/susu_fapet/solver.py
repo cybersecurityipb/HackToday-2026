@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+#zzz
 """
 Solver untuk "Misteri Susu Fapet IPB" - Format String Vulnerability (CWE-134)
 
