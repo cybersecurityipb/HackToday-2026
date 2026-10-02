@@ -17,7 +17,7 @@ HackToday26{hidden_message}
 e.g;
 hidden message: I drink coffee on Wednesday
 
-then flag would be: Hacktoday{I_drink_coffee_on_Wednesday}
+then flag would be: Hacktoday26{I_drink_coffee_on_Wednesday}
 
 ## flag
 ```
