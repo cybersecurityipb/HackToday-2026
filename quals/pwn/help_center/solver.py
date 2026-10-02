@@ -3,8 +3,8 @@ import os
 from pwn import *
 
 BIN = args.BIN or ("./chall" if os.path.exists("./chall") else "./bin/chall")
-HOST = args.HOST or "127.0.0.1"
-PORT = int(args.PORT or 1337)
+HOST = "103.160.213.168"
+PORT = 32887
 MAX_RETRY = int(args.RETRY or 8)
 
 context.binary = exe = ELF(BIN, checksec=False)

@@ -40,4 +40,6 @@ RUN mkdir -p /home/ctf/lib /home/ctf/lib64 /home/ctf/usr/lib \
 # chown & chmod DIPINDAH KE PALING AKHIR, setelah semua COPY/cp selesai
 RUN chown -R root:ctf /home/ctf && chmod -R 750 /home/ctf
 
+EXPOSE 10000
+
 CMD ["/service.sh"]

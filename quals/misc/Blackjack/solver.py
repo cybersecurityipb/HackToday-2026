@@ -152,7 +152,7 @@ def extract_number(line):
 # ---------------- Main solver loop ----------------
 
 def main():
-    c = Conn("localhost", 9999)
+    c = Conn("103.160.213.168", 32881)
 
     pending_actions = []
     pending_bet = 1
