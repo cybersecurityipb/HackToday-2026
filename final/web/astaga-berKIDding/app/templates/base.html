@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Internal Notes{% endblock %} · keyring</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="{{ url_for('index') }}">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
+            <circle cx="12" cy="9.5" r="3.4" stroke="currentColor" stroke-width="2"/>
+            <path d="M10.5 12.4h3l-.7 7.1h-1.6z" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="brand-name">keyring</span>
+        <span class="brand-sub">Internal Notes</span>
+      </a>
+      <nav class="nav-links">
+        <a href="{{ url_for('index') }}">Notes</a>
+        <a href="{{ url_for('admin') }}">Editor's Desk</a>
+        {% if role %}
+          <span class="chip chip-role">{{ role }}</span>
+        {% else %}
+          <a class="chip chip-pass" href="{{ url_for('login') }}">Get a reader pass</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <div class="shell">
+    <main class="content">
+      {% block content %}{% endblock %}
+    </main>
+
+    <aside class="sidebar">
+      {% block sidebar %}
+      <section class="card">
+        <h3>Reader access</h3>
+        <p>These notes are open to anyone on the internal network. No accounts, no passwords.</p>
+        {% if role %}
+          <p class="chip chip-role">pass: {{ role }}</p>
+        {% else %}
+          <a class="btn btn-sm" href="{{ url_for('login') }}">Claim a reader pass</a>
+        {% endif %}
+      </section>
+
+      <section class="card">
+        <h3>Editor's Desk</h3>
+        <p>Unpublished proofs are kept behind a separate pass, for editors.</p>
+        <a class="link" href="{{ url_for('admin') }}">Open the desk &rarr;</a>
+      </section>
+
+      <section class="card card-quiet">
+        <h3>Service</h3>
+        <p class="mono">keyring v{{ version }}<br>signing keys: /apps/keys</p>
+      </section>
+      {% endblock %}
+    </aside>
+  </div>
+
+  <footer class="foot">
+    <span>keyring &middot; internal notes &middot; not for redistribution</span>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Reader Pass{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Get a reader pass</h1>
+  <p class="lede">
+    Put a name in the register and you get a <strong>reader pass</strong>.
+    There is no account and no password to choose.
+  </p>
+</section>
+
+<section class="card card-form">
+  <form method="post" action="{{ url_for('login') }}">
+    <label class="field-label" for="name">Your name</label>
+    <input id="name" class="field" type="text" name="name" value="reader"
+           placeholder="e.g. A. Reader" autocomplete="off">
+    <button class="btn" type="submit">Issue my reader pass</button>
+  </form>
+  <p class="hint">
+    A reader pass opens every published note. The Editor's Desk is kept behind a
+    separate pass and is not issued here.
+  </p>
+</section>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ entry.title }}{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('index') }}">&larr; All notes</a>
+
+<article class="article">
+  <div class="note-meta">
+    <span class="pill">{{ entry.category }}</span>
+    <span>{{ entry.date }}</span>
+    <span>{{ entry.minutes }} min read</span>
+  </div>
+  <h1>{{ entry.title }}</h1>
+  <p class="byline byline-top">by {{ entry.author }}</p>
+  {% for paragraph in entry.body %}
+  <p>{{ paragraph }}</p>
+  {% endfor %}
+</article>
+{% endblock %}

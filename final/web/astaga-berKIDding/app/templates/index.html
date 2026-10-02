@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Internal Notes{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Internal Notes</h1>
+  <p class="lede">
+    Short write-ups from the platform team &mdash; process, tooling, and the
+    occasional office plant. Published monthly, readable by anyone on the
+    internal network.
+  </p>
+</section>
+
+<ul class="notes">
+  {% for entry in articles %}
+  <li class="note">
+    <div class="note-meta">
+      <span class="pill">{{ entry.category }}</span>
+      <span>{{ entry.date }}</span>
+      <span>{{ entry.minutes }} min read</span>
+    </div>
+    <h2><a href="{{ url_for('article', slug=entry.slug) }}">{{ entry.title }}</a></h2>
+    <p class="excerpt">{{ entry.teaser }}</p>
+    <div class="note-foot">
+      <span class="byline">{{ entry.author }}</span>
+      <a class="link" href="{{ url_for('article', slug=entry.slug) }}">Read &rarr;</a>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% endblock %}

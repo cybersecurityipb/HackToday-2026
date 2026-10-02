@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Editor's Desk{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('index') }}">&larr; All notes</a>
+
+<section class="hero">
+  <h1>Editor's Desk</h1>
+  <p class="lede">
+    Your pass is valid as <span class="chip chip-role">{{ role }}</span>.
+    This room holds the proofs that have not gone to print yet.
+  </p>
+</section>
+
+<section class="card card-flag">
+  <h3>Production flag</h3>
+  <pre class="flagbox">{{ flag }}</pre>
+</section>
+{% endblock %}

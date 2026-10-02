@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>{{ title }}</h1>
+  <p class="lede">{{ heading }}</p>
+</section>
+
+<div class="alert">
+  <div class="alert-code">{{ code }}</div>
+  <div class="alert-body">{{ message }}</div>
+</div>
+
+{% if debug %}
+<section class="card card-debug">
+  <h3>Debug</h3>
+  <dl class="kv">
+    <dt>kid</dt><dd class="mono">{{ debug.kid }}</dd>
+    <dt>algorithm</dt><dd class="mono">{{ debug.alg }}</dd>
+    <dt>result</dt><dd class="mono">{{ debug.reason }}</dd>
+  </dl>
+</section>
+{% endif %}
+
+<p class="back">
+  <a href="{{ url_for('index') }}">&larr; All notes</a>
+  {% if not role %} &middot; <a href="{{ url_for('login') }}">Get a reader pass</a>{% endif %}
+</p>
+{% endblock %}
