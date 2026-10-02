@@ -1,7 +1,10 @@
 # minefields
 
+## author
+nvrzqy
+
 ## category
-misc, easy
+misc, medium
 
 ## attachment
 hint.png
@@ -10,7 +13,9 @@ http://103.160.213.168:5000
 
 ## desc
 basically minesweeper
+
 for more info: https://minesweeper.online/help/patterns
+
 put the flag in HackTodat26{FLAG} format
 
 ## hint
