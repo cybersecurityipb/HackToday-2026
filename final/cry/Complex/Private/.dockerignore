@@ -1,0 +1,6 @@
+flag.txt
+flag*.txt
+__pycache__/
+*.pyc
+.git/
+.gitignore
