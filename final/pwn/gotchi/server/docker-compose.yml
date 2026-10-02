@@ -1,0 +1,10 @@
+services:
+  gotchi:
+    build: .
+    image: gotchi
+    container_name: gotchi
+    restart: always
+    environment:
+      GZCTF_FLAG: "${GZCTF_FLAG:-HackToday26{gotchi_local_dynamic_flag}}"
+    ports:
+      - "1339:1339"
