@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minefields</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="bg-orb orb1"></div>
+    <div class="bg-orb orb2"></div>
+    <div class="bg-orb orb3"></div>
+
+    <main class="container">
+        <header>
+            <h1>💣 <span class="grad">Minefields</span></h1>
+            <p class="tagline">Find the mines. Every move is watched.</p>
+        </header>
+
+        <section id="seed-form" class="card">
+            <label for="seed-input">ENTER SEED TO RESTORE THE BOARD</label>
+            <div class="seed-row">
+                <input type="text" id="seed-input" placeholder="••••••••" autocomplete="off">
+                <button id="play-btn">▶ START</button>
+            </div>
+            <p class="hint-line">💡 hint.png hides something in its pixels...</p>
+        </section>
+
+        <section id="game-area" style="display:none;">
+            <div class="hud">
+                <div class="chip">💣 <span id="mine-count">38</span></div>
+                <div class="chip">🚩 <span id="flag-count">0</span></div>
+                <div class="chip timer">⏱ <span id="timer">00:00</span></div>
+            </div>
+
+            <div id="board"></div>
+
+            <div id="status"></div>
+
+            <div id="win-panel" style="display:none;">
+                <h2>✨ Board Cleared ✨</h2>
+                <p>Minefields remember when you found the mines.</p>
+                <p class="mono">GET /api/log &nbsp;·&nbsp; GET /api/extract</p>
+            </div>
+
+            <button id="retry-btn" style="display:none;">↻ RETRY</button>
+        </section>
+    </main>
+
+    <script src="/static/game.js"></script>
+</body>
+</html>
