@@ -6,6 +6,9 @@ misc
 ## author
 nvrzqy
 
+## attachment
+dorothy.jpeg
+
 ## desc
 objective:
 find the hidden message and submit it using the following format (case sensitive):
