@@ -14,8 +14,9 @@ objective:
 find the hidden message and submit it using the following format (case sensitive):
 HackToday26{hidden_message}
 
-e.g:
+e.g;
 hidden message: I drink coffee on Wednesday
+
 then flag would be: Hacktoday{I_drink_coffee_on_Wednesday}
 
 ## flag
