@@ -1,6 +1,6 @@
 from pwn import *
 
-io = remote("localhost", 9001)
+io = remote("103.160.213.168", 33565)
 
 io.sendlineafter(b"> ", b"1")
 io.sendlineafter(b"name: ", b"ardian")

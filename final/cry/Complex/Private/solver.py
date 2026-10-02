@@ -123,6 +123,6 @@ def remote_solve(host, port):
 if __name__ == "__main__":
     # GANTI
     HOST = "103.160.213.168"
-    PORT = 33555
+    PORT = 33557
 
     remote_solve(HOST, PORT)
