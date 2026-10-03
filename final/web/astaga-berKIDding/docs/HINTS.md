@@ -1,16 +1,19 @@
 # astaga berKIDding — hint
 
-Empat hint untuk daftar hint di platform, urut dari yang paling ringan. Semua
-bisa ditemukan pemain dari instance yang jalan saja, tanpa source. README
-sengaja tanpa section Hints; file ini teksnya untuk ditempel.
+Empat hint untuk daftar hint di platform, urut dari yang paling ringan. Bisa
+ditemukan pemain dari instance yang jalan saja, tanpa source. README sengaja
+tanpa section Hints; file ini teksnya untuk ditempel.
 
-1. Buka Editor's Desk pakai pass pembaca, lalu baca panel debug di bawah pesan
-   errornya.
+1. Pass pembaca yang kamu dapat punya header `kid`. Buka Editor's Desk pakai
+   pass itu — panel debug di bawah pesan errornya menyebut `kid`-nya.
 
-2. Header `kid` di pass itu bisa kamu ubah sesukamu — decode sendiri pass-mu,
-   tidak ada halaman yang membantumu.
+2. `kid` dipakai server sebagai path ke berkas kunci, dan `..` tidak disaring.
+   Isi dengan traversal, panelnya bakal menunjukkan path yang dicarinya.
 
-3. Nilai `kid` dipakai sebagai path ke berkas kunci. `..` tidak disaring.
+3. Kamu tidak perlu membaca isi berkas kuncinya: server menandatangani pass
+   memakai **isi** berkas yang kamu tunjuk. Jadi yang kamu cari adalah berkas
+   yang isinya tetap dan bisa kamu tebak.
 
-4. Kamu tidak perlu membaca kuncinya: tunjuk berkas yang isinya tetap dan
-   publik, lalu tanda tangani pass `role: editor` memakai isi berkas itu.
+4. Arahkan `kid` ke berkas yang isinya cuma `Linux` — plus newline-nya. Isi
+   berkas itu dipakai apa adanya sebagai kunci, pakai untuk menandatangani pass
+   `role: editor`.
