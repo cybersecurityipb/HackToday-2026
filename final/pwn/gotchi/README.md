@@ -8,13 +8,13 @@ nia
 PWN 
 
 ## Description
-We just started learning C++ in college, so I wrote a simple game for my assignment
+I just learned a little bit of C++ in college, so I made a little game for fun.
 
 ## Hint
 - Hint 1: Too early for a hint, I believe you can do this :)
 - Hint 2: You can do poly-*what* with OOP?
 - Hint 3: What is a vtable?
-- Hint 4: Ezz heap overflow to vptr hijacking
+- Hint 4: Ez bof to vptr hijacking
 
 ## Flag
 ```
