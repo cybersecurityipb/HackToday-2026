@@ -37,4 +37,8 @@ SHA256: c1eaf02edc3afa52ade6364e6502ad58eb1928fcd1b6e7c15eff9fe7dfcb6b98
 
 ---
 
+## Solver
 
+ikutin aja qna nya
+
+---
