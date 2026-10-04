@@ -41,3 +41,9 @@ SHA256 memory.zip: 596a82e8c6840b967c68e7eabdcf19bcca0de50bed7d2bdca0b09c39fc50b
 
 ---
 
+## Solver
+
+Tinggal strings aja
+
+---
+
